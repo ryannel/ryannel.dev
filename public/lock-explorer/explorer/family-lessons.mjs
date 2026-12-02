@@ -38,19 +38,19 @@ export const familyGuides={
     name:'Wafer',hint:'The key slides through a row of spring-loaded plates.',
     chapters:[
       lesson('wafer','correct','How a wafer lock opens',
-        'The key passes through a window in each blue plate. These plates are called wafers. Their windows sit at different heights, so each cut on the key lifts its wafer a different distance.',[
+        'The blue plates are called wafers. Their springs push them into a groove in the fixed housing, pinning the inner cylinder (the plug) in place.\n\nThe key slides through a window in each wafer. Watch the bottom edges as the key goes in. When all five lift clear of the groove, the plug can turn and swing the arm at the back clear of the frame.',[
           [0,'At rest','The springs push the bottoms of the wafers into a groove in the housing.'],
           [53,'Key fully in','All five wafers now fit inside the plug. Look along their bottom edges.'],
           [68,'Plug turns','The wafers turn with the plug. The cam turns behind the door.'],
           [128,'Door opens','The cam has cleared the frame. The door can swing open.']
         ],53,'Look along the wafer edges'),
       lesson('wafer','wrong','A low cut leaves one wafer in the groove',
-        'This key fits the same windows, but one cut is too low. Follow the middle wafer as the key goes in.',[
+        'Look at the bottom edge of the middle wafer. One cut on this key is too low to lift it clear of the groove. Even with the key fully in, that plate holds the plug still.',[
           [0,'Key enters','Each spring holds its wafer against the edge of the key.'],
           [53,'Middle wafer catches','The middle wafer still reaches into the housing groove. That one plate holds the plug and cam still.']
         ],61,'See the wafer in the groove'),
       {...lesson('wafer','manual','Picking a wafer lock',
-        'In this single-sided wafer lock, one hand keeps light turning pressure on the plug with a turning tool at the mouth of the keyway. The other hand moves a hook through the windows in the wafers. The tip lifts the upper edge of one window at a time.\n\nA loose wafer lifts against its spring and follows the hook back down. A binding wafer feels stiffer because its tip is pressing against the side of the housing groove. When it clears the groove, the picker feels the plug turn a little. The groove is now out of line, so the housing holds that wafer up while the hook moves on.',[
+        'Picking a wafer lock means moving the plates into their opening positions without the matching key. The key moved five plates together. This cutaway follows three, so you can see each one move on its own.\n\nThe hook lifts a wafer and the flat tool turns the plug. Watch the middle wafer as the hook moves away. Its lower edge stays clear of the groove while the other wafers still reach into the housing.',[
           [0,'Start at the front','The flat tool turns the plug at the entrance. The hook reaches through the front wafer’s window.'],
           [24,'Front wafer lifts freely','Watch the front spring. It compresses as the hook lifts the wafer.'],
           [40,'Front wafer springs back','The hook lowers and the wafer comes back down. Try the middle wafer next.'],
@@ -78,13 +78,13 @@ export const familyGuides={
         replayFrom:210,replayLabel:'Replay the sidebar catch',mediaRevision:'wafer-search-1',
         
         heading:'Wafer lock security',
-        introduction:'In a basic wafer lock, the plug can turn once every wafer clears the housing. These two designs add a sidebar. One checks the wafer heights. The other grips the wafers under turning pressure.'}
+        introduction:'In a basic wafer lock, the plug can turn once every wafer clears the housing. These designs add a second bar along the side of the plug, called a sidebar. One checks the wafer heights. The other grips the wafers under turning pressure.'}
     ]},
   lever:{
     name:'Lever',hint:'Slots in a stack of levers make a passage for the bolt.',
     chapters:[
       lesson('lever','correct','How a lever lock opens',
-        'The key does two jobs as it turns. Its stepped bit lifts the levers, then pushes the bolt. The small post on the bolt is called the stump. Each lever has a slot, called a gate, that the stump must pass through.',[
+        'The bolt is the sliding bar that holds the door shut. A small post on its side, called the stump, rests against a stack of three plates. These plates are the levers. Each has a slot called a gate.\n\nWatch the stepped end of the key as it turns. It first lifts the levers until their gates form a passage for the stump. As the key turns farther, the stump travels through that passage and the bolt slides out of the frame.',[
           [0,'Bolt extended','The bolt reaches into the frame. The levers sit across the path of its stump.'],
           [139,'Gates aligned','Each step on the key holds a lever at the height its gate needs.'],
           [173,'Bolt moving','The key now draws the bolt back. The stump travels through the aligned gates.'],
@@ -97,7 +97,7 @@ export const familyGuides={
           [176,'Stump stops','The stump has met that lever. The bolt head is still in the frame.']
         ],180,'See where the stump stops'),
       lesson('lever','manual','Picking a lever lock',
-        'The copper tool presses on the bolt. That brings the stump against one of the levers. The picker feels for that lever with the bent end of the silver wire. A loose lever lifts against its spring and follows the wire back down. The lever bearing against the stump takes more pressure to lift.\n\nAs its gate reaches the stump, the bolt moves a little. The stump now sits inside the gate and keeps the lever from falling back while the wire moves on. Once all three gates line up the bolt can slide through the stack.',[
+        'The matching key did two jobs. It lifted the levers and drew back the bolt. Picking this lock means moving those same parts without the key.\n\nIn the cutaway, the silver wire moves the levers and the copper tool presses on the bolt. Watch the post on the bolt. It can start to move when one gate reaches it, but the bolt can only slide all the way back once the gates form a passage through all three plates.',[
           [0,'Bolt under pressure','Both tools enter the same keyhole. The copper flag pushes on the bolt tail.'],
           [20,'Front lever lifts','The wire lifts the front lever. Its spring brings it back down as the wire lowers.'],
           [46,'Middle lever lifts','The middle lever moves too. The bolt has stayed in the same place through both lifts.'],
@@ -120,10 +120,10 @@ export const familyGuides={
         ],178,'Pause in the false gate')
     ]},
   disc:{
-    name:'Disc detainer',hint:'The key turns a stack of discs to line up their gates.',
+    name:'Disc detainer',hint:'The key turns three discs until the notches in their rims line up.',
     chapters:[
       lesson('disc','correct','How a disc detainer opens',
-        'Each blue disc has a notch in its rim, called a gate. The bar across the rims is the sidebar. As the key turns, its angled cuts pick up the discs at different points in the turn.',[
+        'Each blue disc has a notch in its rim, called a gate. The long bar resting on the rims is the sidebar. It reaches into the fixed housing and holds the inner cylinder (the carrier) still.\n\nWatch the notches as the key turns. Its angled cuts turn each disc a different distance. When the notches line up, the sidebar drops into them, clear of the housing. The carrier and the arm at the back can now turn together.',[
           [0,'Key enters','The blade passes through the openings in all three discs.'],
           [62,'Discs turning','One cut has picked up its disc. The other cuts reach theirs later in the turn.'],
           [125,'Gates aligned','The gates form a channel along the stack. The sidebar moves into it and clears the housing.'],
@@ -136,7 +136,7 @@ export const familyGuides={
           [120,'Gate missed','One rim still supports the sidebar. The bar reaches into the housing and the carrier stays locked.']
         ],134,'Find the rim supporting the bar'),
       lesson('disc','manual','Picking a disc detainer',
-        'In this lock, the picker applies tension through the front drive disc. The copper outer tool turns the disc until its lug meets a stop on the carrier. Holding that turn presses the sidebar between the housing and the rim of the rear disc.\n\nThe silver pick slides through the hollow tensioner. The front and middle discs turn freely, but the rear disc is harder to turn because the sidebar presses against it. As its gate comes into line, the sidebar settles against the next rim. Once all three gates line up, the sidebar clears the housing and the carrier can turn.',[
+        'Picking a disc detainer means lining up the notches without the matching key. In the cutaway, the silver pick turns individual discs. The copper tool turns the drive disc at the entrance.\n\nFollow the long sidebar above the three notched discs. One solid rim is enough to hold it up. When the last notch comes into line, the bar has room to drop and the carrier can turn.',[
           [0,'Outer tensioner enters','The copper tooth fits into the blue drive disc.'],
           [34,'Front disc turns','Only the front drive disc turns.'],
           [63,'Lug meets the stop','The lug now pushes against the carrier stop.'],
@@ -165,7 +165,7 @@ export const familyGuides={
     name:'Warded',hint:'Fixed barriers leave the key a path to the bolt.',
     chapters:[
       lesson('warded','correct','How a warded lock opens',
-        'The fixed rings around the key are called wards. They stay fixed while the key turns. The part that sticks out from the key shaft is its bit. Slots in the bit leave room for the wards as the key turns.',[
+        'The bolt holds the door shut. To draw it back, the projecting end of the key (the bit) needs room to turn. The rings in its path are fixed barriers called wards.\n\nWatch the slots in the bit sweep past the rings. The tip reaches a projection on the bolt, called the talon, and pulls the bolt clear of the frame.',[
           [0,'Key enters','The hollow key slides over a guide pin that keeps it centred.'],
           [120,'Bit past the wards','Each slot has left room for a ward. The far end of the bit can now reach the bolt.'],
           [145,'Talon driven','The bit pushes a projection on the bolt called the talon. The bolt slides back.'],
@@ -177,7 +177,7 @@ export const familyGuides={
           [58,'Bit meets ward','The bit has struck a fixed barrier before it reaches the talon. The bolt stays extended.']
         ],67,'Pause at the first obstruction'),
       lesson('warded','manual','Bypassing the wards',
-        'The wards stay still. A skeleton key leaves out much of the metal between the shaft and the working tip, so it can turn inside the rings. The tip beyond the rings still has a job to do. Once it meets the talon, turning the key slides the bolt out of the keeper.',[
+        'The wards are fixed obstacles. Bypassing them means reaching the bolt while leaving the wards in place. Watch the skeleton key in this film. Its narrow body clears the rings and its tip reaches the projection on the bolt.',[
           [0,'Working tip','The narrow bit has a projecting tip at its far end. The close-up looks back at the bolt talon.'],
           [39,'Key seated','The tip is now beyond the wards. Only the narrow connecting strip has to turn between them.'],
           [99,'Tip approaches the talon','The connecting strip clears the wards. The working tip has reached the face of the talon.'],
@@ -197,7 +197,7 @@ export const familyGuides={
     name:'Combination',hint:'One dial lines up three wheels so the bolt can slide back.',
     chapters:[
       lesson('combination','correct','How the combination opens the lock',
-        'Behind the dial are three blue wheels. Turning the dial turns the silver disc in front of them, called the drive cam. A pin on the cam catches the nearest wheel. As that wheel turns, it catches the middle wheel, which then catches the far one. When the dial changes direction, the pin has to come round again before it catches. The two wheels closer to the dial can then turn while the far wheel stays at the first number.\n\nEach wheel has a notch in its rim called a gate. Once all three gates line up, a bar called the fence drops into them. The fence is part of a lever. As it drops, the tip of the lever fits into a pocket in the cam. Turning the dial now pulls the lever and bolt back together.',[
+        'Each number on the dial positions one of three wheels. Look for a notch in the rim of each blue wheel. When all three notches line up, a bar called the fence can drop into them.\n\nThe silver disc behind the dial is the drive cam. A pin on it catches the nearest wheel, which picks up the next one in turn. When the dial reverses, the pin travels some distance before it catches again. Watch the far wheel stay at the first number while the others turn.\n\nWhen the fence drops, the tip of its lever fits into a pocket in the cam. The last turn draws the lever and bolt back together.',[
           [0,'Dial turns','The silver drive cam turns with the dial.'],
           [19,'Near wheel starts turning','The pin on the cam catches the copper lug on the near wheel and pushes it round.'],
           [87,'First number','The far wheel stays at the first number as the dial turns back.'],
@@ -215,7 +215,7 @@ export const familyGuides={
           [288,'Bolt stays locked','One wheel holds up the fence. The lever sits too high for the cam to pull the bolt back.']
         ],291,'Pause on the wheel holding the fence up'),
       {...lesson('combination','manual','What you can feel through the dial',
-        'The small brass tip in the close-up is the nose of the lever. As the grey cam turns, the edge of its pocket touches the nose. You can feel that touch as a little resistance at the dial. The dial reading where it happens is called a contact point.\n\nHere the near wheel holds up the fence. Lining up the far wheel makes no difference to the reading. When the near wheel’s gate comes round, the fence drops onto the middle wheel. The brass tip drops with it, so the cam meets it at a different dial position. That change gives the technician a clue that a gate has lined up, even though the bolt is still locked.',[
+        'Dial manipulation means reading changes in resistance at the dial for clues about the wheels inside. The small brass tip in the close-up is the nose of the lever. As the grey cam turns, the edge of its pocket touches the nose. You can feel that touch as a little resistance at the dial. The dial reading where it happens is called a contact point.\n\nHere the near wheel holds up the fence. Lining up the far wheel makes no difference to the reading. When the near wheel’s gate comes round, the fence drops onto the middle wheel. The brass tip drops with it, so the cam meets it at a different dial position. That change gives the technician a clue that a gate has lined up, even though the bolt is still locked.',[
           [0,'Near wheel holds the fence up','The copper fence rests on the near blue wheel. The grey cam turns with the dial.'],
           [32,'First contact','The pocket edge touches the brass tip. This is the resistance felt at the dial.'],
           [94,'Far wheel’s gate lines up','The far gate lines up. The near rim still holds the fence at the same height, so the reading stays the same.'],
@@ -320,7 +320,7 @@ const ordinarySources={
 for(const [family,source] of Object.entries(ordinarySources))familyGuides[family].chapters[2].source=source;
 familyGuides.disc.chapters[2].toolSource=['https://patents.google.com/patent/US4195503A/en','Drive surfaces on a torque tumbler'];
 const securityIntroductions={
-  lever:['Lever lock security','A false gate catches the bolt at the wrong lever height. A detector catches an overlift and can keep the bolt locked even after the lever drops.'],
+  lever:['Lever lock security','A false gate catches the bolt at the wrong lever height. A detector can hold the bolt still if a lever rises too high, even after the lever drops.'],
   disc:['Disc detainer security','False gates can make a disc feel correctly aligned. A second bar can hold the discs together before the picker has finished aligning them.'],
   warded:['Warded lock security','Wards are fixed pieces of metal. A ward at the keyhole can stop a bit going in. A ward deeper in the lock can let the bit enter and still stop it turning.'],
   combination:['Combination lock security','A change in resistance at the dial can give away the position of a wheel. Some locks use a spring to keep the fence off the wheels. Others use rollers to change where the dial meets resistance, even when the wheels haven’t moved.']

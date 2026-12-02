@@ -8,11 +8,13 @@ export const parts = {
   pin: {
     camera:[-.8,1.5,12],
     look: 'Follow the row of pins above the key. Each cut supports a different length of key pin.',
-    items: modelParts('pin', {driver:'driver', lower:'lower', spring:'spring', plug:'plug', shell:'shell', key:'key', cam:'cam'})
+    items: {...modelParts('pin', {driver:'driver', lower:'lower', spring:'spring', plug:'plug', shell:'shell', cam:'cam'}),
+      key:['Key', 'The cuts along the blade lift the five pairs of pins as the key slides in.']}
   },
   wafer: {
     look: 'The key passes through a window in each of the five wafers.',
-    items: modelParts('wafer', {key:'key', spring:'waferSpring', wafer:'wafers', housing:'housing', plug:'plug', cam:'cam'})
+    items: {...modelParts('wafer', {spring:'waferSpring', wafer:'wafers', housing:'housing', plug:'plug', cam:'cam'}),
+      key:['Key', 'The blade passes through five wafer windows and lifts each plate to its opening height.']}
   },
   lever: {
     look: 'Look at the long slots in the blue plates. A small post on the bolt needs a clear path through all three.',
@@ -21,7 +23,8 @@ export const parts = {
   },
   disc: {
     look: 'Look across the top of the blue discs. Each disc has a notch that can receive the sidebar.',
-    items: modelParts('disc', {key:'key', discs:'discs', frontDrive:'frontDrive', carrierShoulder:'carrierShoulder', bar:'sidebar', carrier:'carrier', housing:'housing', cam:'cam'})
+    items: {...modelParts('disc', {discs:'discs', frontDrive:'frontDrive', carrierShoulder:'carrierShoulder', bar:'sidebar', carrier:'carrier', housing:'housing', cam:'cam'}),
+      key:['Key', 'The angled cuts on the blade rotate the discs as the key turns.']}
   },
   warded: {
     camera:[-5,-5,10],

@@ -2,8 +2,8 @@ import {cameraChoices,cameraFiles,wireCameras} from './camera-views.mjs?v=view-l
 import {featureNotes} from './feature-notes.mjs';
 import {familyData} from './family-data.mjs?v=wheel-views-1';
 import {hasTouchCues,touchCues,wireTouchCues} from './feedback.mjs?v=quiet-1';
-import {guides} from './walkthroughs.mjs?v=lock-views-2';
-import {labelControls,labelFrame,wireLabels} from './part-labels.mjs?v=view-labels-1';
+import {guides} from './walkthroughs.mjs?v=reader-order';
+import {labelControls,labelFrame,wireLabels} from './part-labels.mjs?v=model-callouts';
 
 const main=document.querySelector('main');
 const names=Object.keys(guides);
@@ -26,7 +26,7 @@ function route(){
 }
 
 function collection(){
-  return `<div class="collection-heading"><h1>Inside six locks</h1><p>Choose a lock to see how it opens. Then explore how it can be picked, bypassed or manipulated, and the security features that make that harder.</p></div>
+  return `<div class="collection-heading"><h1>Inside six locks</h1><p>Start with the pin tumbler to see what the cuts on a key do, or choose any lock below. Each cutaway shows what moves when the lock opens and what keeps it shut.</p></div>
     <div class="shelf">${names.map(id=>{
       const g=guides[id];
       return `<a class="card" href="${link(id,0)}"><div class="render-crop"><img src="explorer/covers/${id}.webp" alt="" width="640" height="350"></div><div class="cardbody"><strong>${g.name}</strong><small>${g.hint}</small><span class="arrow" aria-hidden="true">→</span></div></a>`;
@@ -116,10 +116,10 @@ function studyLinks(id,index,base,chapter){
 function chapterHeading(id,index,title){
   const labels=topics(id),last=index===labels.length-1;
   const previous=index>0?`<a class="chapter-back" rel="prev" href="${link(id,index-1)}"><span aria-hidden="true">←</span><span><small>Previous chapter</small>${labels[index-1]}</span></a>`:'';
-  const next=last?'Explore another lock':labels[index+1];
+  const next=last?'Explore the parts in 3D':labels[index+1];
   return `<p class="family-name">${guides[id].name} · ${index+1} of ${labels.length}</p>
     <div class="chapter-heading-row"><h1>${title}</h1><nav class="chapter-trail" aria-label="Chapter navigation">
-    ${previous}<a href="${last?'#collection':link(id,index+1)}"${last?'':' rel="next"'}><span>${last?'':'<small>Next chapter</small>'}${next}</span><span aria-hidden="true">→</span></a></nav></div>`;
+    ${previous}<a href="${last?link(id,index)+'/inspect/parts':link(id,index+1)}"${last?'':' rel="next"'}><span>${last?'':'<small>Next chapter</small>'}${next}</span><span aria-hidden="true">→</span></a></nav></div>`;
 }
 function lesson({id,index,profile}){
   const g=guides[id],c=currentChapter({id,index,profile}),next=g.chapters[index+1];
@@ -128,7 +128,7 @@ function lesson({id,index,profile}){
     <header class="lesson-heading">${chapterHeading(id,index,base.heading||c.title)}${paragraphs(feature?base.introduction:c.lead,'intro-copy')}</header>
     ${feature?studyLinks(id,index,base,c):''}${film(c,feature)}
     <nav class="continue" aria-label="Continue through the lesson">${index?`<a class="previous" href="${link(id,index-1)}">← ${topics(id)[index-1]}</a>`:'<span></span>'}
-    ${next?`<a class="next" href="${link(id,index+1)}"><small>Next · ${topics(id)[index+1]}</small>${next.heading||next.title} <span aria-hidden="true">→</span></a>`:'<a class="next" href="#collection">Explore another lock <span aria-hidden="true">→</span></a>'}</nav>
+    ${next?`<a class="next" href="${link(id,index+1)}"><small>Next · ${topics(id)[index+1]}</small>${next.heading||next.title} <span aria-hidden="true">→</span></a>`:`<a class="next" href="${link(id,index)}/inspect/parts">Explore the parts in 3D <span aria-hidden="true">→</span></a>`}</nav>
     </article></div>`;
 }
 
@@ -241,12 +241,14 @@ async function render(){
     main.innerHTML=catalogue(s,{guides,link,topics});
     main.querySelector('#filter').onchange=e=>go('#catalogue/'+e.target.value);
   }else if(s.parts){
-    main.innerHTML=`<div class="explorer-layout">${navigation(s.id,s.index,true)}<article class="guide-article"><div class="lesson-heading"><h1>${guides[s.id].name} parts model</h1></div><section data-inspector>Loading the model…</section><section data-model-glossary>${labelControls('model-part-key')}</section></article></div>`;
+    main.innerHTML=`<div class="explorer-layout">${navigation(s.id,s.index,true)}<article class="guide-article"><div class="lesson-heading"><h1>${guides[s.id].name} in 3D</h1></div><section data-inspector>Loading the model…</section><section data-model-glossary>${labelControls('model-part-key')}</section>
+      <nav class="continue" aria-label="Continue exploring"><a class="previous" href="${link(s.id,s.index)}">← ${topics(s.id)[s.index]}</a>
+      <a class="next" href="#collection">Explore another lock <span aria-hidden="true">→</span></a></nav></article></div>`;
     const host=main.querySelector('[data-inspector]');
     const stopGlossary=wireLabels(main.querySelector('[data-model-glossary]'),s.id);
     teardown=stopGlossary;
     try{
-      const {mount}=await import('./inspector.mjs?v=embed-fixes-1');
+      const {mount}=await import('./inspector.mjs?v=model-callouts');
       if(serial!==revision)return;
       const stopModel=mount(host,s.id);
       teardown=()=>{stopModel?.();stopGlossary();};
@@ -262,7 +264,7 @@ async function render(){
   }else main.innerHTML=collection();
   if(keepLabels)main.querySelector('.label-switch[aria-expanded="false"]')?.click();
   chooseSection(s);
-  document.title=(s.plan?'Film catalogue':s.id?guides[s.id].name+' · '+currentChapter(s).title:'Inside six locks')+' · Lock explorer';
+  document.title=(s.plan?'Film catalogue':s.id?guides[s.id].name+' · '+(s.parts?'Explore the parts in 3D':currentChapter(s).title):'Inside six locks')+' · Lock explorer';
   document.body.dataset.page=s.plan?'plans':s.id?'lesson':'collection';
   const sameChapter=s.id && lastRoute?.id===s.id && s.index===lastRoute.index && s.profile!==lastRoute.profile && !s.parts && !lastRoute.parts;
   if(sameChapter)main.querySelector('.feature-choices [aria-current]')?.focus({preventScroll:true});

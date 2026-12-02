@@ -16,7 +16,7 @@ const lessons = {
   },
   wafer: {
     title: 'Why one wafer feels stiff',
-    lead: 'The flat tool turns the plug while the hook lifts a wafer. Each wafer sticks into a groove in the housing. There’s a little room on either side of each tip, so when the plug turns, one tip reaches the wall of the groove first. The wall presses against that wafer and makes it harder to lift.',
+    lead: 'The turning pressure on the plug is called tension. Each wafer sticks into a groove in the housing. There’s a little room on either side of each tip, so when the plug turns, one tip reaches the wall of the groove first. The wall presses against that wafer and makes it harder to lift. This is the wafer that binds.',
     lastFrame: 101,
     moments: [
       [0, 14, 'Turn the plug', 'The flat tool at the mouth of the keyway takes up the play in the plug. Here the middle wafer meets the wall of the groove first.'],
@@ -27,7 +27,7 @@ const lessons = {
   },
   lever: {
     title: 'How bolt pressure makes a lever bind',
-    lead: 'In a lever lock the picker puts pressure on the bolt. The copper tool enters the keyhole and pushes the bolt towards the open position. A small post on the bolt, called the stump, meets the edge of a lever. The pressure makes that lever harder to lift with the silver wire.',
+    lead: 'Here the tension comes from the copper tool pressing the bolt towards the open position. A small post on the bolt, called the stump, meets the edge of a lever. The pressure makes that lever harder to lift with the silver wire. When two parts press together this way and resist movement, they are binding.',
     lastFrame: 125,
     moments: [
       [0, 12, 'Load the bolt', 'The copper tool pushes on the bolt tail. The bolt moves until its stump presses against the rear lever.'],
@@ -38,7 +38,7 @@ const lessons = {
   },
   disc: {
     title: 'How turning pressure reaches the discs',
-    lead: 'In this front-tensioned lock the copper tool turns a drive disc at the entrance. A lug on that disc meets a stop on the carrier, the cylinder that holds the stack. Turning pressure now pushes the carrier against the housing and forces the sidebar against a disc rim. The picker feels the difference through the silver tool that turns the individual discs.',
+    lead: 'Follow the turning pressure, called tension, from the copper tool to the discs. The tool turns the drive disc at the entrance. A small projection on that disc meets a stop on the carrier, the cylinder that holds the stack. Turning pressure now pushes the carrier against the housing and forces the sidebar against a disc rim. That disc rubs against the sidebar and resists turning. This is binding.',
     lastFrame: 233,
     moments: [
       [0, 40, 'Engage the drive disc', 'The tooth on the hollow copper tool turns the front drive disc. Its lug still has room to move.'],
@@ -64,7 +64,7 @@ export function chapterSequence(family, guide) {
   const lesson = lessons[family];
   if (lesson) {
     const manual = chapters[2];
-    chapters.splice(2, 0, {
+    chapters.splice(3, 0, {
       ...lesson, routeSlug: 'binding', topic: 'Tension and binding', bindingSource: manual.asset,
       asset: 'output/binding/' + family + '-binding', captions: 'output/binding/' + family + '-binding.vtt', inspect: manual.inspect,
       source: lesson.source ?? manual.source, sectionNote: lesson.sectionNote ?? manual.sectionNote,

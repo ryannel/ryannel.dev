@@ -57,7 +57,7 @@ function pictureRect(video){
   return {left:(box.width-width)*x,top:(box.height-height)*y,width,height};
 }
 
-function makeOverlay(svg){
+export function makeOverlay(svg){
   const items=[];
   function itemAt(index){
     if(items[index])return items[index];
