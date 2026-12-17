@@ -1,4 +1,7 @@
 // @ts-check
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
@@ -129,11 +132,47 @@ const raiseCommentContrast = {
   },
 };
 
+/**
+ * Inject the same host-guarded Cloudflare Web Analytics beacon used by Base.astro
+ * into the standalone Thrum character viewer (`dist/thrum-characters/index.html`)
+ * at production build time when PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN is set.
+ * Guarded with `window.self === window.top` so embedded iframe loads on the article
+ * page never double-count visits.
+ */
+const standaloneViewerAnalytics = () => ({
+  name: 'standalone-viewer-analytics',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const token = process.env.PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN;
+      if (!token) return;
+      const viewerHtml = join(fileURLToPath(dir), 'thrum-characters', 'index.html');
+      if (!existsSync(viewerHtml)) return;
+      const html = readFileSync(viewerHtml, 'utf8');
+      if (html.includes('cloudflareinsights') || !html.includes('</body>')) return;
+      const host = new URL('https://ryannel.dev').hostname;
+      const snippet = `<script>(() => {
+  const host = ${JSON.stringify(host)};
+  const token = ${JSON.stringify(token)};
+  if (window.self === window.top && location.hostname === host && !window.__cfBeaconAdded) {
+    window.__cfBeaconAdded = true;
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.defer = true;
+    beacon.setAttribute('data-cf-beacon', JSON.stringify({ token: token }));
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    document.head.appendChild(beacon);
+  }
+})();</script>`;
+      writeFileSync(viewerHtml, html.replace('</body>', `${snippet}\n</body>`), 'utf8');
+    },
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://ryannel.dev',
   // noteEditor and stampSource are inert outside `astro dev`; see scripts/editor/.
-  integrations: [mdx(), sitemap(), noteEditor()],
+  integrations: [mdx(), sitemap(), noteEditor(), standaloneViewerAnalytics()],
   markdown: {
     // @astrojs/mdx extends this config by default, so .mdx gets the same pipeline.
     processor: satteri({ hastPlugins: [wrapTables, stampSource] }),
