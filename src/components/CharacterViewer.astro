@@ -1,0 +1,107 @@
+---
+interface Props {
+  title?: string;
+  character?: 'ren' | 'mara' | 'ivar';
+}
+const {
+  title = 'Explore the Thrum characters: interactive 3D facial rigs and hair grooms',
+  character = 'ren',
+} = Astro.props;
+const embedSrc = `/thrum-characters/index.html?embed=1&c=${character}&shot=Portrait`;
+const fullSrc = `/thrum-characters/index.html?c=${character}&shot=Portrait`;
+---
+
+<figure class="character-viewer" data-character-viewer>
+  <iframe
+    src={embedSrc}
+    title={title}
+    loading="lazy"
+    allow="fullscreen"
+    allowfullscreen
+  ></iframe>
+  <figcaption>
+    <span>Switch between Ivar, Mara and Ren, scrub the expressions, rotate the lights or open Making of.</span>
+    <a href={fullSrc} target="_blank" rel="noopener">Open the full viewer ↗</a>
+  </figcaption>
+  <noscript>
+    <p>Interactive 3D character inspection requires JavaScript and WebGL.</p>
+  </noscript>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-character-viewer]')) {
+    const frame = figure.querySelector<HTMLIFrameElement>('iframe');
+    if (!frame) continue;
+    let previousOverflow: string | undefined;
+    const expand = (expanded: boolean) => {
+      if (expanded === figure.classList.contains('is-expanded')) return;
+      figure.classList.toggle('is-expanded', expanded);
+      if (expanded) {
+        previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = previousOverflow ?? '';
+        previousOverflow = undefined;
+      }
+    };
+    window.addEventListener('message', (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'thrum-characters:expanded' && typeof event.data.expanded === 'boolean') {
+        expand(event.data.expanded);
+      }
+    });
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && figure.classList.contains('is-expanded')) {
+        frame.contentWindow?.postMessage({ type: 'thrum-characters:collapse' }, location.origin);
+        expand(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  .character-viewer {
+    width: min(72rem, calc(100vw - var(--gutter) * 2));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: clamp(540px, 76svh, 780px);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: #111717;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.75rem;
+    font: 0.8125rem / 1.5 var(--font-ui);
+    color: var(--ink-muted);
+  }
+  .character-viewer.is-expanded {
+    position: fixed;
+    inset: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    transform: none;
+    z-index: 100;
+    background: #111717;
+  }
+  .character-viewer.is-expanded iframe {
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .character-viewer.is-expanded figcaption {
+    display: none;
+  }
+</style>

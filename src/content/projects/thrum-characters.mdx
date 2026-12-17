@@ -1,0 +1,241 @@
+---
+title: "From one portrait to a living face"
+description: "Turning a single portrait into a real-time 3D head and hair groom. How the pipeline works, and how to make your own."
+status: "In progress"
+published: 2026-12-17
+featured: true
+draft: false
+tags: ["experiments", "generative", "3d", "characters"]
+links:
+  - label: "Thrum Character Lab on GitHub"
+    href: "https://github.com/ryannel/thrum-characters"
+  - label: "Open the full character viewer"
+    href: "/thrum-characters/index.html"
+related:
+  - painting-a-100-megapixel-world
+---
+
+import CharacterViewer from '../../components/CharacterViewer.astro';
+import RigReveal from '../../components/characters/RigReveal.astro';
+import SculptStepper from '../../components/characters/SculptStepper.astro';
+import WrinkleToggle from '../../components/characters/WrinkleToggle.astro';
+import VideoLoop from '../../components/characters/VideoLoop.astro';
+
+import mouthLiningFix from '../../assets/thrum-characters/mouth-lining-fix.jpg';
+
+<Callout label="Inspect the characters">
+Want to try the rigs first? [Jump to the live 3D viewer](#inspect-the-characters) to orbit
+Ivar, Mara and Ren, scrub their expressions, move the lights and open the Making of breakdown.
+</Callout>
+
+<VideoLoop
+  src="/thrum-characters/media/hero-loop.mp4"
+  poster="/thrum-characters/media/hero-loop-poster.jpg"
+  width={1344}
+  height={600}
+  alt="Real-time WebGL animation at LOD 0 with individual hair strands: Ren talking and turning through 360 degrees, then fanning out to Mara, Ren and Ivar animating together."
+  caption="Captured live at LOD 0 with individual strands: Ren talking and spinning 360 degrees, then fanning out to Mara and Ivar built by the same pipeline."
+  badge="30 fps · LOD 0 live capture"
+  size="wide"
+  priority
+/>
+
+I’ve never made a game, and I couldn’t sculpt a face in Blender to save my life.
+
+Over the last few months, though, computer graphics and the AI tools growing up around them have
+pulled me down a deep rabbit hole. It started with Thrum, a game engine I began writing partly to
+find out whether I could build a complex piece of software from scratch in a field I barely know.
+I’m really excited to show it properly, though I want to let it get a bit further along first.
+
+Characters felt like the next fair test: starting from one portrait, how close could I get to a
+believable, production-grade 3D face? Everything here was built with Astra 6.3 as a reproducible
+toolchain mixing LLM-guided steps with deterministic local code. It’s still a work in progress
+(stopping at the cut of the neck, with clothing and full bodies still to come) and exports
+standard glTF plus editable Blender scenes with 52 facial controls, dynamic wrinkles and live hair.
+
+## Why not just generate a 3D head?
+
+Hosted tools like Tripo Studio and Meshy, or open-weights models like Hunyuan3D, TRELLIS and
+TripoSG in ComfyUI, give me a surprisingly good statue in a minute, then hit two walls. What comes
+back is one fused shell with eyes painted onto the lids, no separate teeth, gums or tongue, no
+clean loops around the features (so it pinches the moment I blink or smile) and a fresh mesh every
+time that can’t share controls or checks. Even after a retexture pass, pores and stubble go soft
+and the skin stays frozen in one expression and light.
+
+What multiview 3D generators *are* great at is rough head volume and a smooth whole-head colour
+base. So I use Tripo Studio only as a shape reference and texture underlayer (another multiview
+reconstructor or ComfyUI pass could plug in at that same boundary), then fit a real animatable rig
+onto it.
+
+## Starting from an open-source rig
+
+Every character starts from MakeHuman’s CC0 head topology and rig (via MPFB2) paired with its CC0
+expression pack. Starting there gives me clean animation loops, separate eyeballs and mouth
+interior, a standard skeleton and 52 working ARKit-style controls on day one.
+
+<VideoLoop
+  src="/thrum-characters/media/base-rig.mp4"
+  poster="/thrum-characters/media/base-rig-poster.jpg"
+  width={1286}
+  height={572}
+  alt="The unmodified MakeHuman CC0 base rig animating before resculpting or texturing: wireframe topology with internal eyes, teeth and tongue on the left, bare clay mannequin on the right."
+  caption="The starting point before any resculpting or texturing: MakeHuman’s CC0 mannequin animating through Smile, Speech, Open Jaw and Surprise."
+  badge="30 fps · unedited CC0 base rig"
+  size="medium"
+/>
+
+On its own it’s still a generic mannequin. The rest of the pipeline gathers enough evidence from
+one portrait to resculpt and paint it until it becomes a specific person.
+
+<RigReveal />
+
+## Resculpting the head
+
+Nano Banana 3 paints a flat-lit bald turnaround from the portrait, which feeds a rough 3D sculpt
+scaled in real millimetres from pupil distance. Once cached on disk, the rest of the build runs
+offline.
+
+A naive shrink-wrap collapses on ears, nostrils and closed lips, so the MakeHuman cage is pulled
+onto the sculpt in stages while keeping its vertex layout and all 52 controls intact. Mara and
+Ivar shaped the pipeline; Ren was the blind test at the end with no hand-tuning.
+
+<SculptStepper />
+
+## Multi-camera skin
+
+Frontal projection smears at the temples, flat UV generations shift features, and raw 3D textures
+come out soft. Instead, six calibrated cameras rendered from the aligned sculpt are projected back
+onto the UV map using only visible pixels, anchored to the front portrait and blended with a
+second 3D colour pass.
+
+<VideoLoop
+  src="/thrum-characters/media/skin-bake.mp4"
+  poster="/thrum-characters/media/skin-bake-poster.jpg"
+  width={1332}
+  height={512}
+  alt="Live wipe across Ivar, Mara and Ren comparing frontal projection, raw 3D generator texture and the combined six-view bake, followed by a 360-degree turnaround."
+  caption="Wiping from frontal projection to raw 3D texture to the combined six-view bake, then turning 360 degrees around the finished skin."
+  badge="30 fps · skin bake wipe + 360°"
+  size="wide"
+/>
+
+## Eyes, teeth and gums
+
+A cross-polarised macro iris scan sits behind a refractive 3D cornea dome with fitted eyelids and
+curled 3D lashes. Inside the mouth, colour segmentation from a close-up smile study drives
+individually sculpted upper and lower teeth arches, scalloped gums and a clearance-checked 3D
+tongue.
+
+<VideoLoop
+  src="/thrum-characters/media/eyes-and-mouth.mp4"
+  poster="/thrum-characters/media/eyes-and-mouth-poster.jpg"
+  width={1286}
+  height={572}
+  alt="Ren's eyes wiping from bare clay and 3D lashes to a live refractive cornea with an iris macro scan inset, beside Mara's 3D tongue and speech shapes with a colour-coded tooth and gum mask inset."
+  caption="Clay lashes wiping to a live refractive cornea (with iris macro scan inset) beside 3D tongue clearance and speech shapes (with dental segmentation mask inset)."
+  badge="30 fps · LOD 0 macro"
+  size="medium"
+/>
+
+## Expressions, wrinkles and light
+
+Stock MakeHuman sliders make everyone smile the same way, so 19 posed studies reshape the 52
+controls to match how this person actually moves. Where synthetic references get anatomy wrong
+(like showing both rows of teeth on an **F** sound), the lower lip is rolled straight onto the
+sculpted 3D upper enamel instead.
+
+<VideoLoop
+  src="/thrum-characters/media/expressions-reel.mp4"
+  poster="/thrum-characters/media/expressions-reel-poster.jpg"
+  width={1332}
+  height={512}
+  alt="Mara, Ren and Ivar with full LOD 0 hair cycling through Smile, Laugh, Frown and Surprise."
+  caption="All three characters driven through Smile, Laugh, Frown and Surprise at LOD 0."
+  badge="30 fps · LOD 0 with strands"
+  size="wide"
+/>
+
+Extreme **Compress** and **Stretch** studies pack into a four-channel wrinkle map driven live by
+the active facial weights, while inward and hemisphere raytraces bake skin thickness (for warm
+backlight through the ears), curvature and ambient occlusion onto the neutral mesh.
+
+<WrinkleToggle />
+
+<VideoLoop
+  src="/thrum-characters/media/relight-360.mp4"
+  poster="/thrum-characters/media/relight-360-poster.jpg"
+  width={1332}
+  height={512}
+  alt="Ivar, Mara and Ren wiping from the four-channel dynamic wrinkle map to live shading under a 360-degree orbiting key light catching creases and warm ear backlight."
+  caption="Wiping from the four-channel wrinkle map into a 360-degree orbiting key light during Compress and Smile, catching live creases and warm ear transmission."
+  badge="30 fps · shader wipe + 360° light"
+  size="wide"
+/>
+
+## Hair roots, guides and motion
+
+Before styling anything, a four-view virtual buzz cut maps out where hair actually grows on this
+skull. Ear triangles are excluded, tens of thousands of area-spaced roots are placed across the
+scalp, and every anchor is pinned to its face triangle via barycentric weights so temple hair
+rides along with brow raises instead of floating.
+
+<VideoLoop
+  src="/thrum-characters/media/hair-roots-skin.mp4"
+  poster="/thrum-characters/media/hair-roots-skin-poster.jpg"
+  width={1286}
+  height={572}
+  alt="Left panel stepping through Ren's virtual buzz cut, magenta scalp growth mask and area-spaced roots excluding the ear; right panel showing gold guide anchors moving live with Ren's temple skin."
+  caption="Finding the hairline from a virtual buzz cut and scalp mask on the left; triangle-pinned guide anchors riding the moving temple skin on the right."
+  badge="30 fps · hairline & skin-pinned roots"
+  size="medium"
+/>
+
+An isolated 3D hair volume and four-view flow fields then grow 3,000+ guides into an editable
+Blender groom, baking down to a root-shadow undercoat, 2K fibre card atlas, close-up strands and
+live wind.
+
+<VideoLoop
+  src="/thrum-characters/media/hair-turntable-wind.mp4"
+  poster="/thrum-characters/media/hair-turntable-wind-poster.jpg"
+  width={1332}
+  height={512}
+  alt="Mara, Ren and Ivar spinning 360 degrees with live wind while layering bare skin, root shadow undercoat, hair cards and individual close-up strands."
+  caption="Layering the groom live during a 360-degree wind spin: bare skin, root shadow, hair cards and individual close-up strands."
+  badge="30 fps · live groom build + 360° wind"
+  size="wide"
+/>
+
+## Checking the geometry
+
+A flattering front portrait hides open mouth corners in profile, clipping teeth and hair slicing
+through ears in a gust of wind. Before any build can publish, automated collision sweeps test
+nearly 1,000 mouth poses, 171 expression blends, eyelid sweeps and hair wind loads straight on the
+exported glTFs, backed by headless browser checks and clean-room replays.
+
+<Figure
+  src={mouthLiningFix}
+  alt="Before and after profile and three-quarter close-ups of Mara's open mouth showing the corner gap sealed by the moving inner cheek, rolled lip return and registered teeth."
+  caption="Caught in profile: an open-mouth corner gap sealed by registering the teeth, rolling the lip return and closing the inner cheek."
+/>
+
+## Make your own
+
+Right now this stops at the neck; clothing and full bodies for Thrum come next. Everything behind
+this page (the pipeline, MakeHuman template setup, checks and local viewer) lives in
+[thrum-characters](https://github.com/ryannel/thrum-characters).
+
+Start with one portrait and a dry-run planner (139 Nano Banana images and three 3D reconstructions
+with full hair, or 128 and two without). Once cached on disk, rebuilds, Blender groom edits and
+geometry checks all run offline.
+
+## Inspect the characters
+
+Orbit Ivar, Mara and Ren live in WebGL, switch between **Motion** clips and the **ARKit 52**
+sliders, move the light, toggle **Dynamic wrinkles**, or open **Fit** and **Making of** to step
+through each stage.
+
+<CharacterViewer character="ren" />
+
+This embedded viewer loads `LOD 1` so it opens fast; grab
+[thrum-characters](https://github.com/ryannel/thrum-characters) for full `LOD 0` meshes,
+individual strands, alternate hairstyles and editable Blender scenes locally.

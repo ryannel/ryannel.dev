@@ -1,0 +1,456 @@
+[
+  {
+    "id": "ivar",
+    "name": "Ivar",
+    "fitting": true,
+    "hair": {
+      "style": "swept",
+      "wind": 0.42,
+      "head": "7da1350f18ce4b39052c2dd5e5205802cc2beda64559589cf2ee8ab70138cda2",
+      "studies": {
+        "hair-views": "4a65bdb6c05da7b928e7d030a5391a8f0f5a3edaa17fc3599ae1543aafe40c70",
+        "hair-volume": "330a8feb3cb91bc2c0d5b7500e5694b8a90905afc0a52fc4e5be82c0a663d2c1",
+        "hair-flow": "a68fe30570301bd0e225e3bfaacd7b4493ed377a6d093be8d3bdaf08e00f01a8",
+        "hair-ends": "040f8aaa679ff9bf745ea3f192d9b1b75ccca744e8dc39feca79147a0c665402",
+        "hair-normal": "04cea8a49a54784d932f23a54f87556e0fb6ab85356e77fa2593de4dc3d78158",
+        "hair-depth": "26aaf6de42a1d51b5941d93abae6408b7e3bd79a851cc03a2ebc9afd6fad38d4",
+        "hair-buzz": "39bd4d69d955df84f23499efe3ffd5dc0c27b863e4579c41461b1b3bb641ae2d",
+        "hair-mask": "b49402c9340cd426d3b8807597e668034dc9cbb182e37b51bfe3ca3b144192bf",
+        "hair-left": "287f823158eb4ba26815227d88c7db60bc8c1cb769ff3e6cb3b400f30ec8bc8e",
+        "hair-right": "b24f498880699f6cf60d3db5319f1d7b59b1fbccdbc943fb07f28a13d0fe6ccd",
+        "hair-cards": "b21161d2fa4b8fab3db5e75b8a9a3bf5fc82240707645b9beea98ff420276128"
+      },
+      "attachment": "triangle",
+      "heads": [
+        "7da1350f18ce4b39052c2dd5e5205802cc2beda64559589cf2ee8ab70138cda2",
+        "8a7f62d457b6eb628e227bbde1573bd9791e4cdf1e835a1189b36488d7634840",
+        "5de268dbe0ad608cf935de7fd5281e2acfe4af668a45dc434fa3f33dd449fee0"
+      ],
+      "ears": [
+        [
+          -0.076432,
+          -0.02215,
+          -0.096542
+        ],
+        [
+          0.078032,
+          -0.022379,
+          -0.096318
+        ]
+      ],
+      "color": "#51493f",
+      "silver": 0.22,
+      "method": "multiview",
+      "anchors": {
+        "guides": 3400,
+        "strands": 77857,
+        "sha256": "c7f4664af0f817f724064776bc8f99a0a6427ba09d8e85a702c194a30d9e0950",
+        "minEarMarginMm": 5.9696,
+        "nearestMm": [
+          0.3063,
+          0.5928,
+          0.7599
+        ]
+      },
+      "strands": {
+        "format": 2,
+        "points": 65,
+        "links": 2870445,
+        "observed": 564,
+        "sha256": "a3460651f301af646a3a4ce788fb76dc9195d1ad95e05b953d8b8dd1a0d323ec",
+        "origin": [
+          -0.10705669513430055,
+          0.0031742404341643105,
+          -0.09140461753676604
+        ],
+        "step": [
+          3.129372771581984e-06,
+          3.53322207047313e-06,
+          3.698068439916824e-06
+        ],
+        "wind": [
+          0.023,
+          0.003,
+          -0.004
+        ],
+        "bytes": 65006340
+      },
+      "roughness": 0.32,
+      "resources": {
+        "lod0.glb": "8291d5d7a4013175ca1544ebb189398b2d88a124baccea9dc741f42aef692b7a",
+        "lod1.glb": "423c10e54a0c77bbfe93f84f8b7b9672e7c99765597a98ac6aab54830904f8ff",
+        "lod2.glb": "2b72d5c13dbd471006046608b9dfa5d2f198ee59c0ce1091c6d5c5d1de36a9c7",
+        "roots.bin": "c7f4664af0f817f724064776bc8f99a0a6427ba09d8e85a702c194a30d9e0950",
+        "strands.bin": "a3460651f301af646a3a4ce788fb76dc9195d1ad95e05b953d8b8dd1a0d323ec"
+      },
+      "levels": [
+        276386,
+        67563,
+        17063
+      ]
+    },
+    "pipeline": {
+      "version": 1,
+      "concept": "nano",
+      "steps": [
+        {
+          "id": "init"
+        },
+        {
+          "id": "capture",
+          "images": 15
+        },
+        {
+          "id": "target",
+          "studio": 1
+        },
+        {
+          "id": "angles",
+          "images": 12
+        },
+        {
+          "id": "retexture",
+          "studio": 1
+        },
+        {
+          "id": "fit-capture",
+          "images": 103
+        },
+        {
+          "id": "hair-views",
+          "images": 9
+        },
+        {
+          "id": "hair-volume",
+          "studio": 1
+        },
+        {
+          "id": "rebuild"
+        },
+        {
+          "id": "hair-roots",
+          "images": 2
+        },
+        {
+          "id": "hair"
+        },
+        {
+          "id": "verify"
+        },
+        {
+          "id": "review"
+        },
+        {
+          "id": "publish"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mara",
+    "name": "Mara",
+    "fitting": true,
+    "hair": {
+      "style": "curls",
+      "wind": 0.42,
+      "head": "024a01fec2e7e4e5aa3a575c5eb1855260e9f4390b7e01108d7d48677395b17b",
+      "studies": {
+        "hair-views": "2efd03b4cceb69a44af51e2eb018c5fe2b3d4756f20b6876b06edfc05c63f4e4",
+        "hair-volume": "7c6f6c5818b0ddd0de125aded95149fcc98fe12d02332617103c8a719059219b",
+        "hair-flow": "83f836eb47732cf675aa29222fc8de32ae8b07ae879fd31ebb22e4c934ddc608",
+        "hair-ends": "38ca5fd3f817615dcb24c12d28f0750a8bbe54ae2a5b9c4d9358ba3f4d2c2bbc",
+        "hair-normal": "d123d13a0ca26f467b1722340923434bd6f9adaafaf8aca5f7d53b788e41d621",
+        "hair-depth": "a301ea6f4c2b549f31e4da0c3c5089d472a2117e2b57ce00cddffa57faf97bd6",
+        "hair-buzz": "c347762a7332e10d9a5aa50198665ee396d5be329c3ff333796c9e994b7fb91f",
+        "hair-mask": "550806a1f5fdddf2f69e4e8a7aad2c646450cfd7f7602f0c24ead0eaba791319",
+        "hair-left": "c3076284aa4df97284b03cf487ee6c87b85c646d738a4d3e5882fb4ea76a694f",
+        "hair-right": "a1fdeac3efad64ffde0907fb250651ca76a1b00aa9ae5502f09d7d6bae192d32",
+        "hair-cards": "ddd848185971c6cc857e45ec06ece2b9b2194ba013c7028102aa2d64ed968d86"
+      },
+      "attachment": "triangle",
+      "heads": [
+        "024a01fec2e7e4e5aa3a575c5eb1855260e9f4390b7e01108d7d48677395b17b",
+        "0133145e75fefc54a68792067ca42da592d14336442ecb88ee6d751003d37d63",
+        "af06c43234c1889c917f3df1e02b6588ea3484365927b600212fa8dfcd8bcdd1"
+      ],
+      "ears": [
+        [
+          -0.070547,
+          -0.020934,
+          -0.078563
+        ],
+        [
+          0.071024,
+          -0.021017,
+          -0.078626
+        ]
+      ],
+      "color": "#281811",
+      "silver": 0.0,
+      "method": "multiview",
+      "anchors": {
+        "guides": 3300,
+        "strands": 64182,
+        "sha256": "32e94368a223272dbe16a3a90261fbff63fa7cdf7867cd90d98bdfcd07c177e8",
+        "minEarMarginMm": 5.3179,
+        "nearestMm": [
+          0.3546,
+          0.6447,
+          0.7618
+        ]
+      },
+      "strands": {
+        "format": 2,
+        "points": 65,
+        "links": 887781,
+        "observed": 1250,
+        "sha256": "98aa1e6fe5609fa950aeef4ec6c44512ac28d219698db64e66c5fa461866c924",
+        "origin": [
+          -0.16507599143250815,
+          -0.04611931714843322,
+          -0.14445685932320607
+        ],
+        "step": [
+          4.827961220144061e-06,
+          4.291662662581075e-06,
+          4.14117448599427e-06
+        ],
+        "wind": [
+          0.023,
+          0.003,
+          -0.004
+        ],
+        "bytes": 41760528
+      },
+      "roughness": 0.34,
+      "resources": {
+        "lod0.glb": "56d4f1c33ff28e5837b540d95720e5589e3836c5c4bc3ead08163db2b2b8856c",
+        "lod1.glb": "b0c82a0c813a0505a3d8450f64e6419305e0dce74777591d2516cbc7ebd8d844",
+        "lod2.glb": "67a8cba0375df3253b1ed8730350dd6fb6b55bbd84d7db844076a3597a08e84c",
+        "roots.bin": "32e94368a223272dbe16a3a90261fbff63fa7cdf7867cd90d98bdfcd07c177e8",
+        "strands.bin": "98aa1e6fe5609fa950aeef4ec6c44512ac28d219698db64e66c5fa461866c924"
+      },
+      "levels": [
+        276637,
+        67558,
+        17058
+      ]
+    },
+    "pipeline": {
+      "version": 1,
+      "concept": "nano",
+      "steps": [
+        {
+          "id": "init"
+        },
+        {
+          "id": "capture",
+          "images": 15
+        },
+        {
+          "id": "target",
+          "studio": 1
+        },
+        {
+          "id": "angles",
+          "images": 12
+        },
+        {
+          "id": "retexture",
+          "studio": 1
+        },
+        {
+          "id": "fit-capture",
+          "images": 103
+        },
+        {
+          "id": "hair-views",
+          "images": 9
+        },
+        {
+          "id": "hair-volume",
+          "studio": 1
+        },
+        {
+          "id": "rebuild"
+        },
+        {
+          "id": "hair-roots",
+          "images": 2
+        },
+        {
+          "id": "hair"
+        },
+        {
+          "id": "verify"
+        },
+        {
+          "id": "review"
+        },
+        {
+          "id": "publish"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ren",
+    "name": "Ren",
+    "fitting": true,
+    "hair": {
+      "style": "knot",
+      "wind": 0.64,
+      "head": "28ddbf780a9db981c7db30df5838e39ce272e2c43481b857d388bcb3249f4e19",
+      "studies": {
+        "hair-views": "08cf1106fc352afaac555c9049f615b6b2526852cb3056cf1fb165a8edb2ccf6",
+        "hair-volume": "e28e699bab04f23f2c023647499850867d640f5f5c9b4d0cc87254ecb4d6a589",
+        "hair-flow": "d9ab1567f8f0fa13525194d50b1f7f654e5ecbdb54a13a6a4f563f97400989e8",
+        "hair-ends": "4b48240566772f79c3a11835115ef31d72c7beddd370760475ccf12c4ea83e22",
+        "hair-section": "416fbb1337f8832ac39ea7c9771e71e4f275177d444087d6832e7f60ea5d38fb",
+        "hair-wrap": "266cb78920c47715b3f7780de7f7559a53908f4468cd0fe8074e41f5aca23fee",
+        "hair-turns": "703d45fd4bc1123d9d8e94d42868e70c07c5d38ff5a18a4c6c5bc287997bfaa9",
+        "hair-normal": "b3cce2f0741127d415e6cfac3e5589bc0ddb8c26113c0c05480b31f666931eb9",
+        "hair-depth": "6a2d7117465a411cd3d296e08ab12cde9555d5e3a92c1c016973bc1d1196a178",
+        "hair-buzz": "56982557f69128568ea6a6a85b9a73e982e4cbcb02ccfb14f391cdf1f8b7a5f1",
+        "hair-mask": "9b72de62e59de969cd83d56a20e111617870e78bb3e501b13e6fb64a0f150633",
+        "hair-left": "fa534d897c31ca673d39bc2175fccbca8ccc081e579b699aa4ff8a9c412324e7",
+        "hair-right": "b5546078ae39441a5b464150644735b0b1c3f024cac888b7eea60db9980ea140",
+        "hair-cards": "3264337e36b427645fe8e9529a7f2273d20fe2e8452c899d0bc88b8d18f4e418"
+      },
+      "attachment": "triangle",
+      "heads": [
+        "28ddbf780a9db981c7db30df5838e39ce272e2c43481b857d388bcb3249f4e19",
+        "fbcf4da468d9d00ccf50fe7988554c42cc47f4d77408b6a66d1a7a58f119c921",
+        "a73c94a1edc6041a40a6d2377807036a929557c7c98576e781022c31f44a3d08"
+      ],
+      "ears": [
+        [
+          -0.076114,
+          -0.019281,
+          -0.077261
+        ],
+        [
+          0.076979,
+          -0.01905,
+          -0.077178
+        ]
+      ],
+      "color": "#2b2626",
+      "silver": 0.0,
+      "method": "multiview",
+      "anchors": {
+        "guides": 3250,
+        "strands": 66201,
+        "sha256": "67ae35eb9d52d73339c1b78fd145cc53bd71efc167d07b98dc8f2eed9f5302ed",
+        "minEarMarginMm": 5.7293,
+        "nearestMm": [
+          0.4017,
+          0.647,
+          0.8789
+        ]
+      },
+      "strands": {
+        "format": 2,
+        "points": 65,
+        "links": 1179369,
+        "observed": 994,
+        "sha256": "3399368f3d4ff9294922fb11e2fc04c6dca79de4721ddcc8e7666f3fc2fdfec5",
+        "origin": [
+          -0.11797762365173814,
+          -0.05630313507539135,
+          -0.14790582393125173
+        ],
+        "step": [
+          3.5810139706882183e-06,
+          4.347022695583291e-06,
+          4.291064669814659e-06
+        ],
+        "wind": [
+          0.023,
+          0.003,
+          -0.004
+        ],
+        "bytes": 45183492
+      },
+      "gather": {
+        "center": [
+          -0.00068,
+          -0.07624,
+          -0.19363
+        ],
+        "yaw": -3.1361,
+        "radius": 0.04278
+      },
+      "roughness": 0.355,
+      "resources": {
+        "lod0.glb": "f0b5108f32121b36a9185e5c16a45c98ba8898ad668c0b1e480999eec3ade066",
+        "lod1.glb": "478c292f32f7ab8c62833e5ec962083dacb127e8d8cfcbcc80d00bbb6d6339f2",
+        "lod2.glb": "399df76b8da3bf85d71949dd83ba58e2d8477c9f1f22a71b3779e40f2c67fc88",
+        "roots.bin": "67ae35eb9d52d73339c1b78fd145cc53bd71efc167d07b98dc8f2eed9f5302ed",
+        "strands.bin": "3399368f3d4ff9294922fb11e2fc04c6dca79de4721ddcc8e7666f3fc2fdfec5"
+      },
+      "levels": [
+        276828,
+        67593,
+        17093
+      ]
+    },
+    "pipeline": {
+      "version": 1,
+      "concept": "nano",
+      "steps": [
+        {
+          "id": "init"
+        },
+        {
+          "id": "capture",
+          "images": 13
+        },
+        {
+          "id": "target",
+          "studio": 1
+        },
+        {
+          "id": "angles",
+          "images": 12
+        },
+        {
+          "id": "retexture",
+          "studio": 1
+        },
+        {
+          "id": "fit-capture",
+          "images": 103
+        },
+        {
+          "id": "hair-views",
+          "images": 9
+        },
+        {
+          "id": "hair-volume",
+          "studio": 1
+        },
+        {
+          "id": "rebuild"
+        },
+        {
+          "id": "hair-roots",
+          "images": 2
+        },
+        {
+          "id": "hair"
+        },
+        {
+          "id": "verify"
+        },
+        {
+          "id": "review"
+        },
+        {
+          "id": "publish"
+        }
+      ]
+    },
+    "role": "Rescue pilot"
+  }
+]

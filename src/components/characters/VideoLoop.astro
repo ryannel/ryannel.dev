@@ -1,0 +1,172 @@
+---
+interface Props {
+  src: string;
+  poster: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  badge?: string;
+  size?: 'wide' | 'medium' | 'column';
+  priority?: boolean;
+}
+
+const {
+  src,
+  poster,
+  alt,
+  caption,
+  width,
+  height,
+  badge = 'Captured live · LOD 0',
+  size = 'wide',
+  priority = false,
+} = Astro.props;
+---
+
+<figure class:list={['video-loop', `video-loop-${size}`]} data-video-loop>
+  <div class="video-stage" style={`aspect-ratio: ${width} / ${height}`}>
+    <video
+      src={src}
+      poster={poster}
+      width={width}
+      height={height}
+      muted
+      loop
+      playsinline
+      autoplay={priority}
+      preload={priority ? 'auto' : 'metadata'}
+      aria-label={alt}
+    ></video>
+  </div>
+  <div class="video-controls">
+    <span class="video-badge">{badge}</span>
+    <button type="button" data-toggle aria-pressed="true">Pause</button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .video-loop {
+    margin: 2rem 0;
+  }
+  .video-loop-wide,
+  .video-loop-medium {
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .video-loop-wide {
+    width: min(72rem, calc(100vw - var(--gutter) * 2));
+  }
+  .video-loop-medium {
+    width: min(56rem, calc(100vw - var(--gutter) * 2));
+  }
+  .video-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: #121719;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .video-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.6rem;
+    font: 0.8rem var(--font-ui);
+    color: var(--ink-muted);
+  }
+  .video-controls button {
+    min-width: 4.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+  }
+  .video-controls button:hover {
+    border-color: var(--accent);
+  }
+  .video-controls button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .video-loop-wide .video-controls {
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .video-loop-medium .video-controls {
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+  figcaption {
+    margin-top: 0.55rem;
+    font: 0.8125rem / 1.5 var(--font-ui);
+    color: var(--ink-muted);
+    max-width: 39rem;
+    margin-inline: auto;
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-video-loop]')) {
+    const video = figure.querySelector<HTMLVideoElement>('video');
+    const button = figure.querySelector<HTMLButtonElement>('[data-toggle]');
+    if (!video || !button) continue;
+
+    let userPaused = reduced.matches;
+    let inView = false;
+
+    const syncUI = () => {
+      const playing = !video.paused;
+      button.textContent = playing ? 'Pause' : 'Play';
+      button.setAttribute('aria-pressed', String(playing));
+    };
+
+    const updatePlayback = () => {
+      if (inView && !userPaused && !document.hidden) {
+        video.play().then(syncUI).catch(syncUI);
+      } else {
+        video.pause();
+        syncUI();
+      }
+    };
+
+    button.addEventListener('click', () => {
+      if (video.paused) {
+        userPaused = false;
+        video.play().then(syncUI).catch(syncUI);
+      } else {
+        userPaused = true;
+        video.pause();
+        syncUI();
+      }
+    });
+
+    video.addEventListener('play', syncUI);
+    video.addEventListener('pause', syncUI);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        updatePlayback();
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(figure);
+    document.addEventListener('visibilitychange', updatePlayback);
+    syncUI();
+  }
+</script>

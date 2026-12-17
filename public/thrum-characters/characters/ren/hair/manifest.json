@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "style": "knot",
+  "wind": 0.64,
+  "levels": [
+    {
+      "cards": 2950,
+      "triangles": 276828,
+      "undercoat": 5428,
+      "segments": 46,
+      "bytes": 40268240,
+      "sha256": "f0b5108f32121b36a9185e5c16a45c98ba8898ad668c0b1e480999eec3ade066"
+    },
+    {
+      "cards": 1450,
+      "triangles": 67593,
+      "undercoat": 893,
+      "segments": 23,
+      "bytes": 9775540,
+      "sha256": "478c292f32f7ab8c62833e5ec962083dacb127e8d8cfcbcc80d00bbb6d6339f2"
+    },
+    {
+      "cards": 675,
+      "triangles": 17093,
+      "undercoat": 893,
+      "segments": 12,
+      "bytes": 3659140,
+      "sha256": "399df76b8da3bf85d71949dd83ba58e2d8477c9f1f22a71b3779e40f2c67fc88"
+    }
+  ],
+  "parent": "Head",
+  "attachment": "triangle",
+  "lod0": "28ddbf780a9db981c7db30df5838e39ce272e2c43481b857d388bcb3249f4e19",
+  "heads": [
+    "28ddbf780a9db981c7db30df5838e39ce272e2c43481b857d388bcb3249f4e19",
+    "fbcf4da468d9d00ccf50fe7988554c42cc47f4d77408b6a66d1a7a58f119c921",
+    "a73c94a1edc6041a40a6d2377807036a929557c7c98576e781022c31f44a3d08"
+  ],
+  "ears": [
+    [
+      -0.076114,
+      -0.019281,
+      -0.077261
+    ],
+    [
+      0.076979,
+      -0.01905,
+      -0.077178
+    ]
+  ],
+  "growth": "6a1cbc2b0f849cd5593a76bf80c7eb1c6266ba4fd080f02ac5d3cf62b2a63974",
+  "color": "#2b2626",
+  "silver": 0.0,
+  "roughness": 0.355,
+  "method": "multiview",
+  "anchors": {
+    "guides": 3250,
+    "strands": 66201,
+    "sha256": "67ae35eb9d52d73339c1b78fd145cc53bd71efc167d07b98dc8f2eed9f5302ed",
+    "minEarMarginMm": 5.7293,
+    "nearestMm": [
+      0.4017,
+      0.647,
+      0.8789
+    ]
+  },
+  "strands": {
+    "format": 2,
+    "points": 65,
+    "links": 1179369,
+    "observed": 994,
+    "sha256": "3399368f3d4ff9294922fb11e2fc04c6dca79de4721ddcc8e7666f3fc2fdfec5",
+    "origin": [
+      -0.11797762365173814,
+      -0.05630313507539135,
+      -0.14790582393125173
+    ],
+    "step": [
+      3.5810139706882183e-06,
+      4.347022695583291e-06,
+      4.291064669814659e-06
+    ],
+    "wind": [
+      0.023,
+      0.003,
+      -0.004
+    ],
+    "bytes": 45183492
+  },
+  "gather": {
+    "center": [
+      -0.00068,
+      -0.07624,
+      -0.19363
+    ],
+    "yaw": -3.1361,
+    "radius": 0.04278
+  },
+  "studies": {
+    "hair-views": "08cf1106fc352afaac555c9049f615b6b2526852cb3056cf1fb165a8edb2ccf6",
+    "hair-volume": "e28e699bab04f23f2c023647499850867d640f5f5c9b4d0cc87254ecb4d6a589",
+    "hair-flow": "d9ab1567f8f0fa13525194d50b1f7f654e5ecbdb54a13a6a4f563f97400989e8",
+    "hair-ends": "4b48240566772f79c3a11835115ef31d72c7beddd370760475ccf12c4ea83e22",
+    "hair-section": "416fbb1337f8832ac39ea7c9771e71e4f275177d444087d6832e7f60ea5d38fb",
+    "hair-wrap": "266cb78920c47715b3f7780de7f7559a53908f4468cd0fe8074e41f5aca23fee",
+    "hair-turns": "703d45fd4bc1123d9d8e94d42868e70c07c5d38ff5a18a4c6c5bc287997bfaa9",
+    "hair-normal": "b3cce2f0741127d415e6cfac3e5589bc0ddb8c26113c0c05480b31f666931eb9",
+    "hair-depth": "6a2d7117465a411cd3d296e08ab12cde9555d5e3a92c1c016973bc1d1196a178",
+    "hair-buzz": "56982557f69128568ea6a6a85b9a73e982e4cbcb02ccfb14f391cdf1f8b7a5f1",
+    "hair-mask": "9b72de62e59de969cd83d56a20e111617870e78bb3e501b13e6fb64a0f150633",
+    "hair-left": "fa534d897c31ca673d39bc2175fccbca8ccc081e579b699aa4ff8a9c412324e7",
+    "hair-right": "b5546078ae39441a5b464150644735b0b1c3f024cac888b7eea60db9980ea140",
+    "hair-cards": "3264337e36b427645fe8e9529a7f2273d20fe2e8452c899d0bc88b8d18f4e418"
+  }
+}

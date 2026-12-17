@@ -1,0 +1,212 @@
+---
+import turnaround from '../../assets/thrum-characters/turnaround.jpg';
+import cage from '../../assets/thrum-characters/cage-and-projection.jpg';
+import clay from '../../assets/thrum-characters/clay-motion.jpg';
+
+const stages = [
+  {
+    id: 'turnaround',
+    label: '1 · Bald turnaround',
+    src: turnaround.src,
+    width: turnaround.width,
+    height: turnaround.height,
+    note: 'Flat-lit bald four-view turnaround generated from Ren’s portrait to drive the rough 3D sculpt.',
+  },
+  {
+    id: 'cage',
+    label: '2 · Sculpt & conformed cage',
+    src: cage.src,
+    width: cage.width,
+    height: cage.height,
+    note: 'Raw 3D sculpt, the MakeHuman wireframe conformed onto Ren’s skull in stages, and camera UV coverage.',
+  },
+  {
+    id: 'clay',
+    label: '3 · Fitted clay in motion',
+    src: clay.src,
+    width: clay.width,
+    height: clay.height,
+    note: 'Reference portraits beside untextured clay across Rest, Smile and Open Jaw — all three sharing one vertex layout.',
+  },
+];
+---
+
+<figure class="sculpt-stepper" data-sculpt-stepper>
+  <div class="ss-stage">
+    {stages.map((stage, index) => (
+      <img
+        src={stage.src}
+        alt={index === 0 ? 'Three stages of head fitting: Ren’s bald four-view turnaround, the raw 3D sculpt and conformed MakeHuman wireframe cage, and reference portraits beside fitted clay heads for Ivar, Mara and Ren.' : ''}
+        width={stage.width}
+        height={stage.height}
+        loading="lazy"
+        data-stage={index}
+        class:list={{ 'is-active': index === 0 }}
+      />
+    ))}
+  </div>
+  <div class="ss-controls">
+    <div class="ss-steps" role="group" aria-label="Resculpt stage">
+      {stages.map((stage, index) => (
+        <button
+          type="button"
+          data-step={index}
+          data-note={stage.note}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          {stage.label}
+        </button>
+      ))}
+    </div>
+    <button type="button" class="ss-play" data-play aria-pressed="true">Pause</button>
+  </div>
+  <figcaption data-note-out>{stages[0].note}</figcaption>
+</figure>
+
+<style>
+  .sculpt-stepper {
+    width: min(64rem, calc(100vw - var(--gutter) * 2));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 2rem 0;
+  }
+  .ss-stage {
+    position: relative;
+    aspect-ratio: 16 / 8.4;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: #121719;
+  }
+  .ss-stage img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 550ms ease;
+  }
+  .ss-stage img.is-active {
+    opacity: 1;
+  }
+  .ss-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-top: 0.6rem;
+    font: 0.8rem var(--font-ui);
+    color: var(--ink-muted);
+  }
+  .ss-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .ss-controls button {
+    border: 1px solid var(--rule);
+    border-radius: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+  }
+  .ss-controls button:hover {
+    border-color: var(--accent);
+  }
+  .ss-steps button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .ss-controls button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  figcaption {
+    margin-top: 0.55rem;
+    font: 0.8125rem / 1.5 var(--font-ui);
+    color: var(--ink-muted);
+    max-width: 39rem;
+    margin-inline: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-stage img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-sculpt-stepper]')) {
+    const imgs = [...figure.querySelectorAll<HTMLImageElement>('img[data-stage]')];
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>('button[data-step]')];
+    const playBtn = figure.querySelector<HTMLButtonElement>('[data-play]')!;
+    const noteOut = figure.querySelector<HTMLElement>('[data-note-out]')!;
+
+    let current = 0;
+    let timer: number | undefined;
+    let playing = !reduced.matches;
+    let inView = false;
+
+    const show = (index: number) => {
+      current = ((index % imgs.length) + imgs.length) % imgs.length;
+      imgs.forEach((img, i) => img.classList.toggle('is-active', i === current));
+      buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
+      noteOut.textContent = buttons[current]?.dataset.note ?? '';
+    };
+
+    const syncPlay = () => {
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-pressed', String(playing));
+    };
+
+    const stopTimer = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      if (!playing || !inView || document.hidden) return;
+      timer = window.setInterval(() => show(current + 1), 3200);
+    };
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        playing = false;
+        stopTimer();
+        syncPlay();
+        show(i);
+      });
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      syncPlay();
+      if (playing) startTimer();
+      else stopTimer();
+    });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) startTimer();
+        else stopTimer();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(figure);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopTimer() : startTimer()));
+    syncPlay();
+  }
+</script>

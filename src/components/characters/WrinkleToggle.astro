@@ -1,0 +1,130 @@
+---
+import off from '../../assets/thrum-characters/wrinkles-off.jpg';
+import on from '../../assets/thrum-characters/wrinkles-on.jpg';
+---
+
+<figure class="wrinkle-toggle" data-wrinkle-toggle>
+  <div class="wt-stage">
+    <img
+      src={off.src}
+      alt="Close-up of Ivar compressing his brow and Mara smiling under raking light, with dynamic wrinkle relief turned off."
+      width={off.width}
+      height={off.height}
+      loading="lazy"
+    />
+    <img
+      class="wt-on"
+      src={on.src}
+      alt=""
+      width={on.width}
+      height={on.height}
+      loading="lazy"
+    />
+  </div>
+  <div class="wt-controls">
+    <span data-state>Dynamic wrinkles off</span>
+    <button type="button" aria-pressed="false">Turn wrinkles on</button>
+  </div>
+  <figcaption>
+    Same mesh, same expression, same raking light. Toggle the four-channel wrinkle map off and on
+    to see what the shader adds on top of the 3D geometry.
+  </figcaption>
+</figure>
+
+<style>
+  .wrinkle-toggle {
+    width: min(56rem, calc(100vw - var(--gutter) * 2));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 2rem 0;
+  }
+  .wt-stage {
+    position: relative;
+    aspect-ratio: 1608 / 740;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: #121719;
+  }
+  .wt-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wt-stage .wt-on {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 650ms ease;
+  }
+  .wrinkle-toggle.is-on .wt-on {
+    opacity: 1;
+  }
+  .wt-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.65rem;
+    font: 0.8rem var(--font-ui);
+    color: var(--ink-muted);
+  }
+  .wt-controls button {
+    border: 1px solid var(--rule);
+    border-radius: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+  }
+  .wt-controls button:hover {
+    border-color: var(--accent);
+  }
+  .wt-controls button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  figcaption {
+    margin-top: 0.55rem;
+    font: 0.8125rem / 1.5 var(--font-ui);
+    color: var(--ink-muted);
+    max-width: 39rem;
+    margin-inline: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wt-stage .wt-on {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-wrinkle-toggle]')) {
+    const button = figure.querySelector('button')!;
+    const state = figure.querySelector<HTMLElement>('[data-state]')!;
+    let shown = false;
+    const set = (value: boolean) => {
+      shown = value;
+      figure.classList.toggle('is-on', shown);
+      state.textContent = shown ? 'Dynamic wrinkles on' : 'Dynamic wrinkles off';
+      button.textContent = shown ? 'Turn wrinkles off' : 'Turn wrinkles on';
+      button.setAttribute('aria-pressed', String(shown));
+    };
+    button.addEventListener('click', () => set(!shown));
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          window.setTimeout(() => set(true), 600);
+        }
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(figure);
+  }
+</script>

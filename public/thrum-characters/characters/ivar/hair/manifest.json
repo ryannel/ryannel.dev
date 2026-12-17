@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "style": "swept",
+  "wind": 0.42,
+  "levels": [
+    {
+      "cards": 2950,
+      "triangles": 276386,
+      "undercoat": 4986,
+      "segments": 46,
+      "bytes": 40994196,
+      "sha256": "8291d5d7a4013175ca1544ebb189398b2d88a124baccea9dc741f42aef692b7a"
+    },
+    {
+      "cards": 1450,
+      "triangles": 67563,
+      "undercoat": 863,
+      "segments": 23,
+      "bytes": 10010700,
+      "sha256": "423c10e54a0c77bbfe93f84f8b7b9672e7c99765597a98ac6aab54830904f8ff"
+    },
+    {
+      "cards": 675,
+      "triangles": 17063,
+      "undercoat": 863,
+      "segments": 12,
+      "bytes": 3894292,
+      "sha256": "2b72d5c13dbd471006046608b9dfa5d2f198ee59c0ce1091c6d5c5d1de36a9c7"
+    }
+  ],
+  "parent": "Head",
+  "attachment": "triangle",
+  "lod0": "7da1350f18ce4b39052c2dd5e5205802cc2beda64559589cf2ee8ab70138cda2",
+  "heads": [
+    "7da1350f18ce4b39052c2dd5e5205802cc2beda64559589cf2ee8ab70138cda2",
+    "8a7f62d457b6eb628e227bbde1573bd9791e4cdf1e835a1189b36488d7634840",
+    "5de268dbe0ad608cf935de7fd5281e2acfe4af668a45dc434fa3f33dd449fee0"
+  ],
+  "ears": [
+    [
+      -0.076432,
+      -0.02215,
+      -0.096542
+    ],
+    [
+      0.078032,
+      -0.022379,
+      -0.096318
+    ]
+  ],
+  "growth": "2a677ba4df12104e772ba29ccd7567d1ff00f2d6ec5a52edcd5365303f179ae5",
+  "color": "#51493f",
+  "silver": 0.22,
+  "roughness": 0.32,
+  "method": "multiview",
+  "anchors": {
+    "guides": 3400,
+    "strands": 77857,
+    "sha256": "c7f4664af0f817f724064776bc8f99a0a6427ba09d8e85a702c194a30d9e0950",
+    "minEarMarginMm": 5.9696,
+    "nearestMm": [
+      0.3063,
+      0.5928,
+      0.7599
+    ]
+  },
+  "strands": {
+    "format": 2,
+    "points": 65,
+    "links": 2870445,
+    "observed": 564,
+    "sha256": "a3460651f301af646a3a4ce788fb76dc9195d1ad95e05b953d8b8dd1a0d323ec",
+    "origin": [
+      -0.10705669513430055,
+      0.0031742404341643105,
+      -0.09140461753676604
+    ],
+    "step": [
+      3.129372771581984e-06,
+      3.53322207047313e-06,
+      3.698068439916824e-06
+    ],
+    "wind": [
+      0.023,
+      0.003,
+      -0.004
+    ],
+    "bytes": 65006340
+  },
+  "studies": {
+    "hair-views": "4a65bdb6c05da7b928e7d030a5391a8f0f5a3edaa17fc3599ae1543aafe40c70",
+    "hair-volume": "330a8feb3cb91bc2c0d5b7500e5694b8a90905afc0a52fc4e5be82c0a663d2c1",
+    "hair-flow": "a68fe30570301bd0e225e3bfaacd7b4493ed377a6d093be8d3bdaf08e00f01a8",
+    "hair-ends": "040f8aaa679ff9bf745ea3f192d9b1b75ccca744e8dc39feca79147a0c665402",
+    "hair-normal": "04cea8a49a54784d932f23a54f87556e0fb6ab85356e77fa2593de4dc3d78158",
+    "hair-depth": "26aaf6de42a1d51b5941d93abae6408b7e3bd79a851cc03a2ebc9afd6fad38d4",
+    "hair-buzz": "39bd4d69d955df84f23499efe3ffd5dc0c27b863e4579c41461b1b3bb641ae2d",
+    "hair-mask": "b49402c9340cd426d3b8807597e668034dc9cbb182e37b51bfe3ca3b144192bf",
+    "hair-left": "287f823158eb4ba26815227d88c7db60bc8c1cb769ff3e6cb3b400f30ec8bc8e",
+    "hair-right": "b24f498880699f6cf60d3db5319f1d7b59b1fbccdbc943fb07f28a13d0fe6ccd",
+    "hair-cards": "b21161d2fa4b8fab3db5e75b8a9a3bf5fc82240707645b9beea98ff420276128"
+  }
+}

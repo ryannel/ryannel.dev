@@ -1,0 +1,193 @@
+---
+import wire from '../../assets/thrum-characters/rig-layer-wire.jpg';
+import clay from '../../assets/thrum-characters/rig-layer-clay.jpg';
+import skin from '../../assets/thrum-characters/rig-layer-skin.jpg';
+import hair from '../../assets/thrum-characters/rig-layer-hair.jpg';
+
+const layers = [
+  { id: 'wire', label: '1 · Wireframe', src: wire.src, note: 'MakeHuman CC0 quad topology, with separate eyeballs and mouth visible inside.' },
+  { id: 'clay', label: '2 · Resculpted clay', src: clay.src, note: 'Same base topology warped to match Mara and Ivar’s skull, brow, nose and jaw.' },
+  { id: 'skin', label: '3 · Multi-camera skin', src: skin.src, note: 'Six-view colour bake, cross-polarised irises, refractive corneas and dynamic shader.' },
+  { id: 'hair', label: '4 · Hair & strands', src: hair.src, note: 'Triangle-pinned scalp roots, layered cards and individual close-up strands.' },
+];
+---
+
+<figure class="rig-reveal" data-rig-reveal>
+  <div class="reveal-stage">
+    {layers.map((layer, index) => (
+      <img
+        src={layer.src}
+        alt={index === 0 ? 'Mara and Ivar shown across four aligned 3D build stages: wireframe topology, resculpted clay, multi-camera skin and full hair.' : ''}
+        width={wire.width}
+        height={wire.height}
+        loading="lazy"
+        data-layer={index}
+        class:list={{ 'is-active': index === 0 }}
+      />
+    ))}
+  </div>
+  <div class="reveal-controls">
+    <div class="reveal-steps" role="group" aria-label="Build layer">
+      {layers.map((layer, index) => (
+        <button
+          type="button"
+          data-step={index}
+          data-note={layer.note}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          {layer.label}
+        </button>
+      ))}
+    </div>
+    <button type="button" class="reveal-play" data-play aria-pressed="true">Pause</button>
+  </div>
+  <figcaption data-note-out>{layers[0].note}</figcaption>
+</figure>
+
+<style>
+  .rig-reveal {
+    width: min(56rem, calc(100vw - var(--gutter) * 2));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 2rem 0;
+  }
+  .reveal-stage {
+    position: relative;
+    aspect-ratio: 1608 / 800;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: #121719;
+  }
+  .reveal-stage img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 650ms ease;
+  }
+  .reveal-stage img.is-active {
+    opacity: 1;
+  }
+  .reveal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-top: 0.65rem;
+    font: 0.8rem var(--font-ui);
+    color: var(--ink-muted);
+  }
+  .reveal-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .reveal-controls button {
+    border: 1px solid var(--rule);
+    border-radius: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+  }
+  .reveal-controls button:hover {
+    border-color: var(--accent);
+  }
+  .reveal-steps button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .reveal-controls button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  figcaption {
+    margin-top: 0.55rem;
+    font: 0.8125rem / 1.5 var(--font-ui);
+    color: var(--ink-muted);
+    max-width: 39rem;
+    margin-inline: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-stage img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-rig-reveal]')) {
+    const imgs = [...figure.querySelectorAll<HTMLImageElement>('img[data-layer]')];
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>('button[data-step]')];
+    const playBtn = figure.querySelector<HTMLButtonElement>('[data-play]')!;
+    const noteOut = figure.querySelector<HTMLElement>('[data-note-out]')!;
+
+    let current = 0;
+    let timer: number | undefined;
+    let playing = !reduced.matches;
+    let inView = false;
+
+    const show = (index: number) => {
+      current = ((index % imgs.length) + imgs.length) % imgs.length;
+      imgs.forEach((img, i) => img.classList.toggle('is-active', i === current));
+      buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
+      noteOut.textContent = buttons[current]?.dataset.note ?? '';
+    };
+
+    const syncPlay = () => {
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-pressed', String(playing));
+    };
+
+    const stopTimer = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      if (!playing || !inView || document.hidden) return;
+      timer = window.setInterval(() => show(current + 1), 2200);
+    };
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        playing = false;
+        stopTimer();
+        syncPlay();
+        show(i);
+      });
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      syncPlay();
+      if (playing) startTimer();
+      else stopTimer();
+    });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) startTimer();
+        else stopTimer();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(figure);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopTimer() : startTimer()));
+    syncPlay();
+  }
+</script>
