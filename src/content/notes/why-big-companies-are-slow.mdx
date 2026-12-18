@@ -1,8 +1,8 @@
 ---
 title: "Why big companies are slow"
-description: "The forces that slow a big company down, why each one is reasonable, and how they add up."
+description: "Why even a tidy big company is slow, why each piece of it makes sense, and how it all adds up."
 published: 2026-11-02
-updated: 2026-11-22
+updated: 2026-12-18
 draft: false
 tags: ["ways of working"]
 links:
@@ -18,138 +18,118 @@ links:
     href: "https://www.melconway.com/Home/Committees_Paper.html"
 ---
 
-import SlowWeb from '../../components/slow/SlowWeb.astro';
 import SlowRipple from '../../components/slow/SlowRipple.astro';
-import SlowQueue from '../../components/slow/SlowQueue.astro';
 import SlowEscalate from '../../components/slow/SlowEscalate.astro';
 
-In a small company, a change can happen in an afternoon. In a big one it can take months.
+In a small company, a change can happen in an afternoon, in a big one that same change could
+take months.
 
 People who move from a startup to a big company notice this quickly, and they often say so: “we were
 much better at this at my last place.” Usually they have a point. Big companies do get messy,
 especially ones that have been around a while. Years of growth leave old systems behind, along with
 processes that made sense once and decisions nobody quite remembers making.
 
-But the mess doesn’t explain all of it. Even a tidy big company would be slower than a small one,
-because size brings some forces with it that no amount of tidying removes. None of them is anyone
-being lazy or foolish. Each one is a sensible response to being big. The trouble is that they add up.
+But the mess doesn’t explain all of it. Even a tidy big company would be slower than a small
+one, because being big brings its own set of trade-offs. Each one makes sense by itself, and
+together they add up.
 
 ## There’s more to know
 
 A big company simply has more going on. It sells more products, in more countries, to more kinds of
-customer. Each country has its own taxes, languages, payment methods and rules. Each product has its
-own suppliers and its own odd cases that someone once had to handle.
+customer. Each country has its own taxes, languages, payment methods and rules. Customers in
+different places also expect different things, so what works well in one market can fall flat in
+another. Each product has its own suppliers and its own odd cases.
 
-Suppose the company wants to change how it charges for delivery. In one country that’s a setting. In
-thirty, it’s thirty sets of rules, some of which nobody in the room knows.
+Suppose the company wants to run a new kind of discount. In a small shop, you change a price and
+put a banner on the homepage. In a big one, countries have their own rules for how prices and
+discounts can be shown, tax rules differ on whether VAT applies before or after, and existing
+loyalty perks or bundles have to be reconciled with the new offer.
 
-That complexity is real. It’s what the company’s customers are paying for, and it can’t be tidied
-away.
+That complexity is real. It’s what the company’s customers are paying for, and it can’t be
+tidied away.
 
 ## It’s spread over many teams
 
-No one person can hold all of that, so the company splits it up. Each team owns a part, such as
-checkout, stock, payments or loyalty, and each part runs on its own systems. Over time the systems
-come to lean on each other. Checkout needs stock to know what can be sold. Payments needs checkout to
-know what to charge.
+You can’t handle all of that in one place. So the company splits it up. Each team owns a part,
+such as checkout, stock, payments or loyalty, and each part runs on its own systems. Over time
+the systems come to lean on each other. Checkout needs stock to know what can be sold. Payments
+needs checkout to know what to charge.
 
-Splitting the work makes each part manageable, but it costs something. Every pair of teams whose
-systems lean on each other is a conversation that might need to happen, and the number of pairs grows
-much faster than the number of teams. Ten teams make 45 possible pairs. Twenty make 190.
-
-<SlowWeb />
-
-## So changes cut across teams
-
-Because the systems lean on each other, a change to one often reaches others. Suppose the company
-wants a new kind of discount. That sounds like a checkout change. But payments has to charge it
+Because those systems lean on each other, a change to one often reaches others. Take that new
+discount. It sounds like a pricing change. But checkout has to apply it, payments has to charge it
 correctly, the loyalty programme has to decide whether it counts, and reporting has to show it to the
 people who track sales. Some changes reach further still, into other business areas with their own
 leaders and their own goals.
 
-Before anyone builds anything, someone has to work out what has to change and which teams are
-affected. That means reading other teams’ systems, finding the people who know them, and asking
-questions they haven’t been asked before. It’s real work, and it can take weeks.
+Before anyone builds anything, someone has to work out which teams are affected, bring them
+together, and agree on what needs to change and how. That means understanding other teams’
+systems, tracking down the people who know them, and occasionally untangling an odd rule from
+years ago that nobody is quite sure still applies. Getting to a shared plan is real work, and
+it can take weeks.
 
 <SlowRipple />
 
+Agreeing on a plan is only half of it. Once the work starts, those teams still have to build and
+ship in step. Some changes have to land before others can be tested, the pieces have to be checked
+together, and if one team hits a snag, the others have to wait or adjust.
+
 ## Mistakes cost more
 
-Every team a change reaches is one more place it can go wrong, and at this size mistakes are
-expensive. When a small shop gets something wrong, it apologises to a few customers. When a company
-with millions of customers gets something wrong, it can mean thousands of complaints, a letter from a
-regulator, or a headline.
+When a small company gets something wrong, it affects a handful of customers, they apologise
+and move forward. When a company with millions of customers gets something wrong, it can mean
+thousands of complaints, a letter from a regulator, or a headline.
 
 So big companies, sensibly, check more. A change might need sign-off from legal, from security, or
 from each country it touches. Decisions that would be hard to undo get passed up to people who can see
 more of the picture. Each check is there because something once went wrong without it, and each one
 adds a little time.
 
-## Everyone is already busy
+## Every team has its own priorities
 
-All of that has to happen around work that’s already under way. Every team has a plan full of it,
-and that work was chosen because it was important. If you want your change done, it has to take its
-place in that order. It can’t simply jump ahead, because whatever it pushed back was also important
-to someone.
+Even in a company that works in small steps and moves quickly, every team is trying to spend its
+time on whatever gives the best outcome for the company. Because no team can see the whole
+business, each one tracks that through its own area and its own goals. That works well most of the
+time, and it’s what lets teams move fast on their own.
 
-Being busy costs more time than it seems to. When a team is busy most of the time, new work usually
-arrives to find it in the middle of something else, so it waits. The busier the team, the longer the
-wait. Suppose a piece of work needs a day from each of five teams, and the work arrives at random. If
-each team is busy 80% of the time, the day of work takes about five days to get through each team on
-average, so all five take about 25. At 90% busy it’s about ten days a team, or 50 in all. A team
-running flat out looks efficient, but everything that passes through it waits.
+The catch is that cross-team work rarely floats to the top of every team’s list at once. Take the
+discount again: pricing may see it as their highest-impact move this month, while checkout,
+payments, loyalty and reporting each have work that moves their own numbers much further. Other
+changes help several teams a little and none of them a lot. You can’t simply wait for a change like
+that to rise to the top of five separate lists at the same time.
 
-<SlowQueue />
-
-## Cross-team work belongs to nobody
-
-The order of each team’s plan is set by its own goals. That’s fair, because it’s how a team knows
-whether it’s doing well. But it means work that helps several teams a little, and none of them a lot,
-has no natural home.
-
-Take the discount again. Reporting it properly would help finance a little and checkout a little, but
-neither has it in their plan. Every team can see the value in it, and every team has something more
-pressing of its own. So work that cuts across teams tends to wait for someone with a wider view to
-pick it up.
+To get it done, you have to ask teams like payments or checkout to push back work that would have a
+bigger impact in their own area, because the discount is worth more to the company as a whole. In a
+healthy company, you put together a business case so that cross-team value can be weighed fairly
+against what each team would be giving up.
 
 ## Someone higher up has to choose
 
-Within one team, a team lead can decide to make room for something. A change that needs time from
-several teams is different. No team lead can tell the other teams what to put on hold, so the
-decision goes up to someone who can weigh those teams’ plans against each other. For a change that
-reaches across business areas, that can be quite senior.
+Making that call for the greater good takes someone who can judge the value across all of those
+areas and align the teams involved. Within one team, a team lead can simply make room for a change.
+Across five teams, no single lead has the full picture of what the other four would be delaying, or
+the remit to ask them to. So the business case goes up to someone who spans all of them. For a
+change that reaches across business areas, that person can be quite senior.
 
-Those people are deciding for a lot of teams at once. And teams that change direction too often
-struggle to finish anything, because every switch leaves half-done work behind. So leaders can’t
-change their minds often. They save the big decisions up and make them on a slow cadence, perhaps
-once a quarter. If other work wins this round, the change waits for the next one.
+Now one person or group is steering a lot of teams at once. If they reshuffle priorities every week,
+teams spend all their time starting things and never finish anything. So leaders hold those big
+trade-offs for a slower rhythm, perhaps once a quarter. If stronger cases win this round, your
+change waits for the next one.
 
 <SlowEscalate />
 
-## They add up
+## It all adds up
 
-Each of these forces on its own would slow things a little. Together they do more than that, because
-each one feeds the next. The complexity is why the work is spread across teams. The spread is why
-changes cut across them, and why working out what to change takes weeks. Every team a change reaches
-adds a check, and a full queue to wait in. No single team owns the change, so it goes up for a
-decision, and that decision comes a quarter at a time.
+None of these trade-offs would slow a company much on its own. Together they compound, because each
+one feeds the next. Real-world complexity is why the company splits into teams. Splitting into teams
+means changes cut across them, bringing more checks, more coordination, and more priority lists to
+compete with. When those lists don’t line up, the decision moves up to a slower cadence. And while a
+change waits a quarter for a slot, the systems around it keep moving, so some of the early planning
+has to be checked again.
 
-That’s how a change that someone could describe in a sentence can take months, sometimes most of a
-year. Nobody was idle in that time. Every team was busy with work that had been judged more
-important, and often it was.
+That’s how a change someone can describe in a sentence can take months, sometimes most of a year.
+Nobody was idle in that time. Every team was busy with work that had been judged more important, and
+often it was.
 
-## What helps
-
-None of this makes a big company small, and I don’t think there’s one fix for it. But a few things
-seem to help.
-
-When a team owns something from end to end, it needs other teams less, so more changes stay inside
-it. Teams with a little slack keep their queues short, so new work waits less. Decisions that are easy
-to undo can be made lower down and sooner, which leaves the slow cadence for the few that really need
-it.
-
-And it helps just to know the forces are there. A change that touches six teams will be slow, and
-it’s kinder to plan for that than to be surprised by it.
-
-The newcomer who says things were better at their last place usually has a point. But some of what
-they’re noticing is the cost of being big, and that cost is mostly people doing their jobs well.
+The newcomer who says they were much better at this at their last place usually has a point. But a
+lot of what they’re noticing is the cost of being big, and that cost is mostly people doing their
+jobs well.

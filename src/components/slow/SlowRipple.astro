@@ -1,32 +1,40 @@
 ---
 import '../../styles/hitl.css';
+import './loop.css';
 
 /**
- * The same software owned two ways. Sixty parts, each depending on a few
- * others; change one and everything that depends on it may have to change too,
- * and so on outward. In the large company the parts belong to six teams; in the
- * small one, to one team. The wiring is identical, so a change reaches the same
- * parts either way; what differs is how many teams own them. Wired from a fixed
- * seed so that a change reaches about a quarter of the parts on average. A
- * sketch.
+ * A one-sentence change waking up the teams it touches. Starts at one team and
+ * sends concrete questions along the dependencies to neighbouring teams—including
+ * a question bouncing back—until everyone involved has agreed on the plan.
+ * Readers can switch between three everyday changes or replay the sequence.
+ * A sketch with invented timings and team names.
  */
-const teams = ['Checkout', 'Stock', 'Payments', 'Loyalty', 'Delivery', 'Reporting'];
 ---
 
-<figure class="hitl slow-ripple" data-slow-ripple data-teams={JSON.stringify(teams)}>
+<figure class="hitl slow-loop slow-ripple" data-slow-ripple>
   <div class="hitl-stage">
-    <canvas class="slow-canvas" aria-label="Sixty parts of a company's software with lines for what depends on what, owned either by six teams or by one. Changing one part lights up every part that depends on it, then everything that depends on those."></canvas>
-    <noscript><p class="hitl-note">The figure is drawn with JavaScript.</p></noscript>
+    <canvas
+      class="slow-canvas"
+      role="img"
+      aria-label="Six teams—Pricing, Checkout, Payments, Stock, Loyalty and Reporting. A one-sentence change such as 'New discount' starts at Pricing and sends questions across to Checkout, Payments, Loyalty and Reporting, with a question bouncing back to Pricing, until all five teams agree on the plan before any code is written."
+    ></canvas>
+    <button class="loop-pause" data-pause-loop type="button" aria-label="Pause animation" aria-pressed="false">Ⅱ</button>
+    <noscript>
+      <p class="hitl-note">
+        A change like “New discount” starts with Pricing, then pulls in Checkout (apply in basket), Payments (charge new total), Loyalty (counts for points?—which bounces back to Pricing about stacking with perks), and Reporting (VAT before or after?) before anyone builds anything.
+      </p>
+    </noscript>
   </div>
   <div class="hitl-controls">
-    <button type="button" data-mode="large" aria-pressed="true">Large company</button>
-    <button type="button" data-mode="small" aria-pressed="false">Small company</button>
+    <button type="button" data-case="0" aria-pressed="true">New discount</button>
+    <button type="button" data-case="1" aria-pressed="false">Free delivery over £50</button>
+    <button type="button" data-case="2" aria-pressed="false">Add Apple Pay</button>
     <span class="hitl-spacer"></span>
-    <button type="button" data-act="change">Change a part</button>
+    <button type="button" data-replay>Replay</button>
   </div>
   <p class="hitl-readout" aria-live="polite"></p>
   <figcaption>
-    Each circle is a part of the company’s software, and each line says one part depends on another. Click a part to change it, or let the figure pick one. The parts and lines are the same in both companies; only who owns them changes. A sketch.
+    Watch a one-sentence change wake up the teams whose systems lean on each other. Dashed lines are questions bouncing back. A sketch.
   </figcaption>
 </figure>
 
@@ -38,333 +46,456 @@ const teams = ['Checkout', 'Stock', 'Payments', 'Loyalty', 'Delivery', 'Reportin
   .slow-canvas {
     display: block;
     width: 100%;
-    aspect-ratio: 25 / 13;
-    cursor: pointer;
   }
 </style>
 
 <script>
-  import { mulberry, theme, fit, animate, label, reducedMotion, NARROW } from './canvas';
+  import { theme, fit, label, isDark, NARROW } from './canvas';
+  import { loop, clamp, ease } from './loop';
 
-  const PER = 10;
-  const HOP = 420; // ms for a change to pass along one dependency
-  const HOLD = 2600; // ms the lit parts stay lit once it has spread
-  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  type Hue = [string, string]; // [light, dark]
 
-  interface Part {
-    x: number;
-    y: number;
-    /** Where it sits in its team, from the team's centre, and in the one big team. */
-    dx: number;
-    dy: number;
-    sx: number;
-    sy: number;
-    team: number;
-    /** When the current change reaches it, or Infinity; and how lit it is. */
-    hit: number;
-    lit: number;
-    /** The part it was reached from, for the moving dot. */
-    via: number;
+  interface TeamDef {
+    name: string;
+    hue: Hue;
   }
 
-  /**
-   * Dependencies as [dependent, dependency]. Inside each team, every part
-   * depends on one or two earlier parts; a few parts depend on another team's
-   * last part, and some more depend on parts elsewhere at random.
-   */
-  function wire(n: number) {
-    const rand = mulberry(3);
-    const edges: [number, number][] = [];
-    const add = (a: number, b: number) => {
-      if (a !== b && !edges.some(([x, y]) => x === a && y === b)) edges.push([a, b]);
-    };
-    for (let t = 0; t < n; t++)
-      for (let i = 1; i < PER; i++) {
-        const a = t * PER + i;
-        add(a, t * PER + Math.floor(rand() * i));
-        if (rand() < 0.4) add(a, t * PER + Math.floor(rand() * i));
-      }
-    for (let t = 0; t < n; t++) {
-      const a = t * PER + 1 + Math.floor(rand() * (PER - 1));
-      const u = (t + 1 + Math.floor(rand() * (n - 1))) % n;
-      add(a, u * PER + PER - 1);
-    }
-    for (let k = 0; k < 20; k++) {
-      const a = Math.floor(rand() * n * PER);
-      const b = Math.floor(rand() * n * PER);
-      if (Math.floor(a / PER) !== Math.floor(b / PER)) add(a, b);
-    }
-    return edges;
+  interface Step {
+    from: number;
+    to: number;
+    msg: string;
+    status: string;
+    question?: boolean;
+    at: number; // ms from start of scenario
   }
 
-  /** Everything that depends on `s`, directly or not, with how many steps away. */
-  function spread(edges: [number, number][], count: number, s: number) {
-    const dependents: number[][] = Array.from({ length: count }, () => []);
-    for (const [a, b] of edges) dependents[b].push(a);
-    const hops = new Map<number, { hop: number; via: number }>([[s, { hop: 0, via: -1 }]]);
-    const queue = [s];
-    while (queue.length) {
-      const x = queue.shift()!;
-      for (const y of dependents[x])
-        if (!hops.has(y)) {
-          hops.set(y, { hop: hops.get(x)!.hop + 1, via: x });
-          queue.push(y);
-        }
-    }
-    return hops;
+  interface Scenario {
+    title: string;
+    start: number;
+    startStatus: string;
+    steps: Step[];
+    summary: string;
   }
+
+  const TEAMS: TeamDef[] = [
+    { name: 'Pricing', hue: ['#d97736', '#f4a35e'] },
+    { name: 'Checkout', hue: ['#5fa8a0', '#6fc2b8'] },
+    { name: 'Payments', hue: ['#6f97cf', '#86acdf'] },
+    { name: 'Stock', hue: ['#86b766', '#9fcd80'] },
+    { name: 'Loyalty', hue: ['#9a88d6', '#b1a2e6'] },
+    { name: 'Reporting', hue: ['#d585ad', '#e6a0c2'] },
+  ];
+
+  const SCENARIOS: Scenario[] = [
+    {
+      title: 'New discount',
+      start: 0,
+      startStatus: 'Set rules & dates',
+      steps: [
+        { from: 0, to: 1, msg: 'apply in basket', status: 'Show & apply at basket', at: 1200 },
+        { from: 1, to: 2, msg: 'charge new total', status: 'Charge discounted amount', at: 2800 },
+        { from: 1, to: 4, msg: 'counts for points?', status: 'Check points rules', at: 4400 },
+        { from: 4, to: 0, msg: 'stack with perks?', status: 'No stacking — updated', question: true, at: 6100 },
+        { from: 2, to: 5, msg: 'VAT before or after?', status: 'Log sales & VAT', at: 7800 },
+      ],
+      summary: 'Five teams aligned on one discount—and no code has been written yet.',
+    },
+    {
+      title: 'Free delivery over £50',
+      start: 1,
+      startStatus: 'Check basket total',
+      steps: [
+        { from: 1, to: 0, msg: 'which countries?', status: 'Set threshold per market', at: 1200 },
+        { from: 1, to: 3, msg: 'split parcels?', status: 'Handle partial dispatch', at: 2800 },
+        { from: 1, to: 2, msg: 'refund on return?', status: 'Partial return rules', at: 4400 },
+        { from: 3, to: 0, msg: 'bulky items too?', status: 'Exclude heavy freight', question: true, at: 6100 },
+        { from: 2, to: 5, msg: 'track shipping cost', status: 'Report delivery margin', at: 7800 },
+      ],
+      summary: 'Five teams aligned on a delivery threshold—before anyone builds it.',
+    },
+    {
+      title: 'Add Apple Pay',
+      start: 2,
+      startStatus: 'Connect token API',
+      steps: [
+        { from: 2, to: 1, msg: 'express button', status: 'Add express checkout', at: 1200 },
+        { from: 1, to: 3, msg: 'hold item while paying?', status: 'Short stock reservation', at: 2800 },
+        { from: 1, to: 4, msg: 'apply member card?', status: 'Match loyalty account', at: 4400 },
+        { from: 4, to: 2, msg: 'pass loyalty ID?', status: 'Include ID in token', question: true, at: 6100 },
+        { from: 2, to: 5, msg: 'new payout feed', status: 'Reconcile settlements', at: 7800 },
+      ],
+      summary: 'Five teams aligned on a payment button—before any code is written.',
+    },
+  ];
+
+  const TRAVEL = 950; // ms for a message pulse to cross between two teams
+  const AGREE_AT = 9800; // ms when all involved teams lock in checkmarks
+  const DURATION = 13600; // full cycle length in ms
+  const STILL = 11200; // reduced-motion frame: all steps landed and agreed
 
   for (const figure of document.querySelectorAll<HTMLElement>('[data-slow-ripple]')) {
-    const names: string[] = JSON.parse(figure.dataset.teams!);
     const canvas = figure.querySelector<HTMLCanvasElement>('.slow-canvas')!;
     const readout = figure.querySelector<HTMLElement>('.hitl-readout')!;
-    const modes = [...figure.querySelectorAll<HTMLButtonElement>('[data-mode]')];
-    const change = figure.querySelector<HTMLButtonElement>('[data-act="change"]')!;
-    const reduced = reducedMotion();
-    const rand = mulberry(11);
+    const caseBtns = [...figure.querySelectorAll<HTMLButtonElement>('[data-case]')];
+    const replayBtn = figure.querySelector<HTMLButtonElement>('[data-replay]')!;
 
-    let mode: 'large' | 'small' = 'large';
-    let together = 0; // 0 drawn as six teams, 1 as one
-
-    // Six teams in two rows of three, or three rows of two on a phone; parts
-    // fill each team in a small spiral. The small company is one big spiral.
     let narrow = false;
-    let W = 1000;
-    let H = 520;
-    const centre = (t: number) =>
-      narrow ? { x: 160 + (t % 2) * 280, y: 115 + Math.floor(t / 2) * 235 } : { x: 190 + (t % 3) * 310, y: 150 + Math.floor(t / 3) * 225 };
-    const middle = () => ({ x: W / 2, y: H / 2 - 12 });
-    const parts: Part[] = [];
-    names.forEach((_, t) => {
-      for (let i = 0; i < PER; i++) {
-        const r = 17 * Math.sqrt(i + 0.6);
-        const a = i * GOLDEN + t;
-        const j = t * PER + i;
-        const R = 19 * Math.sqrt(j + 0.6);
-        const A = j * GOLDEN;
-        parts.push({ x: 0, y: 0, dx: r * Math.cos(a), dy: r * Math.sin(a), sx: R * Math.cos(A), sy: R * Math.sin(A), team: t, hit: Infinity, lit: 0, via: -1 });
-      }
-    });
-    const home = (p: Part) => {
-      const o = centre(p.team);
-      const m = middle();
-      return { x: o.x + p.dx + (m.x + p.sx - o.x - p.dx) * ease(together), y: o.y + p.dy + (m.y + p.sy - o.y - p.dy) * ease(together) };
-    };
-    const ease = (t: number) => t * t * (3 - 2 * t);
-    const place = () => {
-      for (const p of parts) Object.assign(p, home(p));
-    };
+    let scenarioIndex = 0;
+    let currentClock = 0;
+    let offset = 0; // lets Replay / switching scenarios restart at t = 0 cleanly
+
     const layout = (width: number) => {
       narrow = width < NARROW;
-      W = narrow ? 600 : 1000;
-      H = narrow ? 760 : 520;
-      place();
-      return { W, H };
+      return narrow ? { W: 600, H: 680 } : { W: 1000, H: 520 };
     };
 
-    const edges = wire(names.length);
-    let average = 0;
-    for (let s = 0; s < parts.length; s++) average += spread(edges, parts.length, s).size - 1;
-    average /= parts.length * (parts.length - 1);
-    const sizes = parts.map((_, s) => spread(edges, parts.length, s).size - 1);
+    let render = () => {};
+    const c = theme(figure, () => render());
+    const { ctx, view, clear } = fit(canvas, layout, () => render());
 
-    let now = performance.now();
-    let source = -1;
-    let started = 0;
-    let reached = new Map<number, { hop: number; via: number }>();
-    let finish = 0;
+    const px = (n: number) => n * view.px;
 
-    const draw = () => {
-      const px = view.px;
+    const cardGeo = (i: number) => {
+      if (narrow) {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        return { cx: 160 + col * 280, cy: 155 + row * 195, w: 198, h: 76 };
+      }
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      return { cx: 170 + col * 330, cy: 148 + row * 224, w: 196, h: 78 };
+    };
+
+    /** Point on the border of card `a` facing point `(tx, ty)`. */
+    const edgePoint = (a: { cx: number; cy: number; w: number; h: number }, tx: number, ty: number, pad = 6) => {
+      const dx = tx - a.cx;
+      const dy = ty - a.cy;
+      const hw = a.w / 2 + pad;
+      const hh = a.h / 2 + pad;
+      if (dx === 0 && dy === 0) return { x: a.cx, y: a.cy };
+      const sx = Math.abs(dx) / hw;
+      const sy = Math.abs(dy) / hh;
+      const s = Math.max(sx, sy);
+      return { x: a.cx + dx / s, y: a.cy + dy / s };
+    };
+
+    /** Quadratic curve between two cards, gently bowed to keep labels clear. */
+    const curve = (fromIdx: number, toIdx: number, bowSign = 1) => {
+      const a = cardGeo(fromIdx);
+      const b = cardGeo(toIdx);
+      const mx = (a.cx + b.cx) / 2;
+      const my = (a.cy + b.cy) / 2;
+      const dx = b.cx - a.cx;
+      const dy = b.cy - a.cy;
+      const len = Math.hypot(dx, dy) || 1;
+      // Normal vector for a subtle arc.
+      const bow = (Math.abs(dx) > 10 && Math.abs(dy) > 10 ? 22 : 18) * bowSign;
+      const qx = mx + (-dy / len) * bow;
+      const qy = my + (dx / len) * bow;
+      const p0 = edgePoint(a, qx, qy, 5);
+      const p1 = edgePoint(b, qx, qy, 7);
+      return { p0, p1, qx, qy };
+    };
+
+    const quadAt = (p0: { x: number; y: number }, qx: number, qy: number, p1: { x: number; y: number }, t: number) => {
+      const u = 1 - t;
+      return {
+        x: u * u * p0.x + 2 * u * t * qx + t * t * p1.x,
+        y: u * u * p0.y + 2 * u * t * qy + t * t * p1.y,
+      };
+    };
+
+    const drawArrowhead = (x: number, y: number, angle: number, colour: string, alpha: number) => {
+      const size = px(7);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = colour;
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-size, -size * 0.55);
+      ctx.lineTo(-size * 0.72, 0);
+      ctx.lineTo(-size, size * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawPill = (text: string, x: number, y: number, border: string, textCol: string, alpha: number, active: boolean) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `${active ? 600 : 500} ${px(narrow ? 10.5 : 11.5)}px ${c.font}`;
+      const padX = px(9);
+      const h = px(narrow ? 21 : 23);
+      const w = ctx.measureText(text).width + padX * 2;
+      ctx.fillStyle = c.paper;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+      ctx.fill();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = px(active ? 1.5 : 1);
+      ctx.stroke();
+      ctx.fillStyle = textCol;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + px(0.5));
+      ctx.restore();
+    };
+
+    const drawCheck = (x: number, y: number, colour: string, scale: number) => {
+      if (scale <= 0.01) return;
+      const r = px(9) * scale;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = c.paper;
+      ctx.lineWidth = px(2) * scale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.42, 0.05 * r);
+      ctx.lineTo(-r * 0.1, r * 0.36);
+      ctx.lineTo(r * 0.44, -r * 0.34);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawAt = (rawTime: number) => {
+      currentClock = rawTime;
+      const t = (rawTime - offset + DURATION * 100) % DURATION;
+      const sc = SCENARIOS[scenarioIndex];
+      const dk = isDark(c) ? 1 : 0;
+
+      // Smooth fade out right before looping.
+      const fadeOut = t > DURATION - 550 ? clamp((DURATION - t) / 550) : 1;
+
       clear(c.paper);
+      ctx.textBaseline = 'middle';
 
-      // How lit each team is, for its outline.
-      const teamLit = names.map((_, t) => Math.max(0, ...parts.filter((p) => p.team === t).map((p) => p.lit)));
-      const anyLit = Math.max(...teamLit);
-      ctx.font = `600 ${11 * px}px ${c.font}`;
-      // The six teams, fading out as they merge.
-      if (together < 0.99)
-        names.forEach((name, t) => {
-          const { x: cx, y: cy } = centre(t);
-          const lit = teamLit[t];
-          ctx.globalAlpha = 1 - together;
+      // Compute which teams are awake and what their current status line is.
+      const awakeAt = new Map<number, number>();
+      const statusText = new Map<number, string>();
+      if (t >= 200) {
+        awakeAt.set(sc.start, 200);
+        statusText.set(sc.start, sc.startStatus);
+      }
+      for (const s of sc.steps) {
+        const landed = s.at + TRAVEL;
+        if (t >= landed) {
+          if (!awakeAt.has(s.to)) awakeAt.set(s.to, landed);
+          statusText.set(s.to, s.status);
+        }
+      }
+
+      const involvedCount = awakeAt.size;
+      const agreed = t >= AGREE_AT;
+
+      // Top bar: the change name and live team counter.
+      ctx.save();
+      ctx.globalAlpha = fadeOut;
+      const topY = px(narrow ? 34 : 36);
+      const startHue = TEAMS[sc.start].hue[dk];
+      ctx.font = `600 ${px(narrow ? 12 : 13)}px ${c.font}`;
+      const badgeText = sc.title;
+      const bw = ctx.measureText(badgeText).width + px(24);
+      const bh = px(26);
+      const bx = px(narrow ? 18 : 28);
+      ctx.fillStyle = startHue;
+      ctx.globalAlpha = 0.16 * fadeOut;
+      ctx.beginPath();
+      ctx.roundRect(bx, topY - bh / 2, bw, bh, bh / 2);
+      ctx.fill();
+      ctx.globalAlpha = fadeOut;
+      ctx.strokeStyle = startHue;
+      ctx.lineWidth = px(1.25);
+      ctx.stroke();
+      ctx.fillStyle = c.ink;
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeText, bx + bw / 2, topY + px(0.5));
+
+      // Counter on the top right (left of pause button).
+      const countText =
+        involvedCount === 0
+          ? 'Starting…'
+          : agreed
+            ? `${involvedCount} teams aligned · plan ready`
+            : `${involvedCount} ${involvedCount === 1 ? 'team' : 'teams'} involved`;
+      ctx.font = `600 ${px(narrow ? 11.5 : 12.5)}px ${c.font}`;
+      label(ctx, c, view.px, countText, view.W - px(narrow ? 46 : 58), topY, agreed ? startHue : c.muted, 'right');
+      ctx.restore();
+
+      // Draw dependency arrows first (underneath cards, pills on top after cards).
+      const pillsToDraw: { text: string; x: number; y: number; border: string; textCol: string; alpha: number; active: boolean }[] = [];
+
+      sc.steps.forEach((s, idx) => {
+        if (t < s.at) return;
+        const progress = ease((t - s.at) / TRAVEL);
+        const bowSign = s.question ? -1.4 : idx % 2 === 0 ? 1 : -1;
+        const { p0, p1, qx, qy } = curve(s.from, s.to, bowSign);
+        const hue = TEAMS[s.from].hue[dk];
+        const isCurrent = t >= s.at && t < s.at + TRAVEL + 650;
+        const lineAlpha = fadeOut * (isCurrent ? 0.95 : 0.48);
+
+        // Draw partial or full curve.
+        ctx.save();
+        ctx.globalAlpha = lineAlpha;
+        ctx.strokeStyle = hue;
+        ctx.lineWidth = px(isCurrent ? 2.2 : 1.5);
+        if (s.question) ctx.setLineDash([px(5), px(4)]);
+        ctx.beginPath();
+        const segs = 28;
+        const maxSeg = Math.max(1, Math.round(segs * progress));
+        for (let k = 0; k <= maxSeg; k++) {
+          const pt = quadAt(p0, qx, qy, p1, Math.min(progress, k / segs));
+          if (k === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Moving pulse dot while in flight.
+        if (progress < 1) {
+          const pt = quadAt(p0, qx, qy, p1, progress);
+          ctx.save();
+          ctx.globalAlpha = fadeOut;
+          ctx.fillStyle = hue;
           ctx.beginPath();
-          ctx.arc(cx, cy, 78, 0, Math.PI * 2);
-          ctx.fillStyle = c.accent;
-          ctx.globalAlpha = (1 - together) * 0.12 * lit;
+          ctx.arc(pt.x, pt.y, px(5.5), 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalAlpha = (1 - together) * (0.5 + 0.5 * lit);
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = lit > 0.05 ? c.strong : c.rule;
+          ctx.strokeStyle = c.paper;
+          ctx.lineWidth = px(1.5);
           ctx.stroke();
-          ctx.globalAlpha = 1 - together;
-          label(ctx, c, px, name.toUpperCase(), cx, cy + 78 + 18 * px, lit > 0.05 ? c.strong : c.muted);
-        });
-      // The one team, fading in.
-      if (together > 0.01) {
-        const m = middle();
-        const r = 19 * Math.sqrt(parts.length) + 22;
-        ctx.globalAlpha = together * 0.12 * anyLit;
-        ctx.fillStyle = c.accent;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = together * (0.5 + 0.5 * anyLit);
-        ctx.strokeStyle = anyLit > 0.05 ? c.strong : c.rule;
-        ctx.stroke();
-        ctx.globalAlpha = together;
-        label(ctx, c, px, 'ONE TEAM', m.x, m.y + r + 18 * px, anyLit > 0.05 ? c.strong : c.muted);
-      }
+          ctx.restore();
+        } else {
+          // Arrowhead once landed.
+          const prev = quadAt(p0, qx, qy, p1, 0.92);
+          const angle = Math.atan2(p1.y - prev.y, p1.x - prev.x);
+          drawArrowhead(p1.x, p1.y, angle, hue, lineAlpha);
+        }
 
-      // Dependencies: muted, and accent where the change has passed along them.
-      for (const [a, b] of edges) {
-        const pa = parts[a];
-        const pb = parts[b];
-        const carried = pa.via === b ? Math.min(pa.lit, pb.lit) : 0;
-        ctx.globalAlpha = 0.35 + 0.55 * carried;
-        ctx.strokeStyle = carried > 0.05 ? c.strong : c.muted;
-        ctx.lineWidth = carried > 0.05 ? 1.6 : 1;
-        ctx.beginPath();
-        ctx.moveTo(pa.x, pa.y);
-        ctx.lineTo(pb.x, pb.y);
-        ctx.stroke();
-      }
+        // Message pill at the curve midpoint once the pulse is underway.
+        if (progress > 0.2) {
+          const mid = quadAt(p0, qx, qy, p1, 0.5);
+          const pillAlpha = fadeOut * ease((progress - 0.2) / 0.35) * (isCurrent ? 1 : 0.82);
+          pillsToDraw.push({
+            text: s.msg,
+            x: mid.x,
+            y: mid.y,
+            border: isCurrent ? hue : c.rule,
+            textCol: isCurrent ? c.ink : c.muted,
+            alpha: pillAlpha,
+            active: isCurrent,
+          });
+        }
+      });
 
-      // The change on its way, a dot per dependency it is crossing now.
-      ctx.fillStyle = c.strong;
-      ctx.globalAlpha = 1;
-      for (const [i, r] of reached) {
-        if (r.via < 0) continue;
-        const t = (now - (started + (r.hop - 1) * HOP)) / HOP;
-        if (t <= 0 || t >= 1) continue;
-        const from = parts[r.via];
-        const to = parts[i];
-        const e = ease(t);
-        ctx.beginPath();
-        ctx.arc(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Draw the 6 team cards.
+      TEAMS.forEach((team, i) => {
+        const g = cardGeo(i);
+        const woke = awakeAt.get(i);
+        const awake = woke !== undefined;
+        const since = awake ? t - woke : -1;
+        const pop = awake && since < 420 ? 1 + Math.sin((since / 420) * Math.PI) * 0.055 : 1;
+        const hue = team.hue[dk];
+        const status = statusText.get(i) ?? '';
 
-      // Parts.
-      parts.forEach((p, i) => {
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 6.5, 0, Math.PI * 2);
+        ctx.save();
+        ctx.translate(g.cx, g.cy);
+        ctx.scale(pop, pop);
+
+        // Subtle pulse ring right when the team wakes up.
+        if (awake && since < 650) {
+          const rp = clamp(since / 650);
+          ctx.save();
+          ctx.globalAlpha = (1 - rp) * 0.5 * fadeOut;
+          ctx.strokeStyle = hue;
+          ctx.lineWidth = px(2);
+          ctx.beginPath();
+          ctx.roundRect(-g.w / 2 - rp * px(14), -g.h / 2 - rp * px(10), g.w + rp * px(28), g.h + rp * px(20), px(14));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Card background.
+        ctx.globalAlpha = awake ? fadeOut : 0.55;
         ctx.fillStyle = c.paper;
+        ctx.beginPath();
+        ctx.roundRect(-g.w / 2, -g.h / 2, g.w, g.h, px(12));
         ctx.fill();
-        if (p.lit > 0.01) {
-          ctx.globalAlpha = p.lit;
-          ctx.fillStyle = i === source ? c.ink : c.strong;
+
+        if (awake) {
+          ctx.save();
+          ctx.globalAlpha = 0.11 * fadeOut;
+          ctx.fillStyle = hue;
           ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.restore();
         }
-        ctx.lineWidth = 1.3;
-        ctx.strokeStyle = p.lit > 0.05 ? c.strong : c.muted;
+
+        // Card border.
+        ctx.strokeStyle = awake ? hue : c.rule;
+        ctx.lineWidth = px(awake ? 1.8 : 1);
         ctx.stroke();
-        if (i === source && p.lit > 0.05) {
-          ctx.globalAlpha = p.lit;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
-          ctx.strokeStyle = c.ink;
-          ctx.stroke();
+
+        // Team name.
+        ctx.globalAlpha = awake ? fadeOut : 0.5;
+        ctx.font = `600 ${px(narrow ? 13 : 14)}px ${c.font}`;
+        ctx.fillStyle = awake ? c.ink : c.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText(team.name, 0, status ? -px(11) : 0);
+
+        // Team's current status inside the card.
+        if (status) {
+          ctx.font = `400 ${px(narrow ? 10.5 : 11.5)}px ${c.font}`;
+          ctx.fillStyle = c.muted;
+          ctx.fillText(status, 0, px(13));
         }
-      });
-      ctx.globalAlpha = 1;
-    };
 
-    const c = theme(figure, () => draw());
-    const { ctx, view, clear } = fit(canvas, layout, () => draw());
-
-    const describe = (done: boolean) => {
-      const title = mode === 'large' ? 'Large company.' : 'Small company.';
-      const avg = `On average a change here reaches ${Math.round(average * 100)}% of the other parts.`;
-      if (source < 0) {
-        readout.innerHTML = `<strong>${title}</strong> <span class="hitl-note">${avg}</span>`;
-        return;
-      }
-      const arrived = [...reached.keys()].filter((i) => reduced || done || started + reached.get(i)!.hop * HOP <= now);
-      const n = arrived.length - 1;
-      const owners = new Set(arrived.map((i) => parts[i].team)).size;
-      const who = mode === 'small' ? 'all owned by the one team' : owners === 1 ? 'all owned by one team' : `owned by ${owners} teams`;
-      readout.innerHTML = `<strong>${title}</strong> The change has reached ${n} of the other ${parts.length - 1} parts, ${who}. <span class="hitl-note">${avg}</span>`;
-    };
-
-    const trigger = (s: number) => {
-      now = performance.now();
-      source = s;
-      started = now;
-      reached = spread(edges, parts.length, s);
-      let far = 0;
-      parts.forEach((p, i) => {
-        const r = reached.get(i);
-        p.hit = r ? started + r.hop * HOP : Infinity;
-        p.via = r ? r.via : -1;
-        if (reduced) p.lit = r ? 1 : 0;
-        if (r) far = Math.max(far, r.hop);
-      });
-      finish = started + far * HOP + HOLD;
-      describe(reduced);
-      if (reduced) draw();
-    };
-
-    /** A part whose change spreads about as far as is typical, so the auto-play is fair. */
-    const pick = () => {
-      for (let k = 0; k < 40; k++) {
-        const s = Math.floor(rand() * parts.length);
-        if (sizes[s] >= average * (parts.length - 1) * 0.8) return s;
-      }
-      return Math.floor(rand() * parts.length);
-    };
-
-    const setMode = (m: 'large' | 'small') => {
-      mode = m;
-      for (const b of modes) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
-      if (reduced) {
-        together = m === 'small' ? 1 : 0;
-        place();
-      }
-      // Change the same part again, now owned the other way.
-      trigger(source >= 0 ? source : pick());
-    };
-    for (const b of modes) b.addEventListener('click', () => setMode(b.dataset.mode as 'large' | 'small'));
-    change.addEventListener('click', () => trigger(pick()));
-
-    canvas.addEventListener('click', (ev) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((ev.clientX - rect.left) / rect.width) * W;
-      const y = ((ev.clientY - rect.top) / rect.height) * H;
-      let best = -1;
-      let bd = 26 ** 2;
-      parts.forEach((p, i) => {
-        const d = (p.x - x) ** 2 + (p.y - y) ** 2;
-        if (d < bd) {
-          bd = d;
-          best = i;
+        // Checkmark once everyone aligns.
+        if (awake && agreed) {
+          const checkScale = ease((t - AGREE_AT - i * 55) / 260);
+          drawCheck(g.w / 2 - px(4), -g.h / 2 + px(4), hue, checkScale);
         }
+
+        ctx.restore();
       });
-      if (best >= 0) trigger(best);
+
+      // Draw message pills on top so they are always crisp and readable.
+      for (const p of pillsToDraw) drawPill(p.text, p.x, p.y, p.border, p.textCol, p.alpha, p.active);
+
+      // Update live readout underneath.
+      if (agreed) {
+        readout.innerHTML = `<strong>${sc.title}.</strong> ${sc.summary}`;
+      } else {
+        const activeStep = [...sc.steps].reverse().find((s) => t >= s.at);
+        if (!activeStep) {
+          readout.innerHTML = `<strong>${sc.title}.</strong> Starts with ${TEAMS[sc.start].name}.`;
+        } else {
+          const verb = activeStep.question ? 'asks' : 'pulls in';
+          readout.innerHTML = `<strong>${sc.title}.</strong> ${TEAMS[activeStep.from].name} ${verb} ${TEAMS[activeStep.to].name}: “${activeStep.msg}”.`;
+        }
+      }
+    };
+
+    render = () => drawAt(currentClock);
+
+    const selectCase = (idx: number) => {
+      scenarioIndex = idx;
+      offset = currentClock;
+      caseBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
+      render();
+    };
+
+    caseBtns.forEach((b, i) => b.addEventListener('click', () => selectCase(i)));
+    replayBtn.addEventListener('click', () => {
+      offset = currentClock;
+      render();
     });
 
-    animate(figure, (dt) => {
-      now = performance.now();
-      const aim = mode === 'small' ? 1 : 0;
-      if (together !== aim) {
-        together += Math.sign(aim - together) * Math.min(Math.abs(aim - together), dt / 900);
-        place();
-      }
-      const fading = now > finish;
-      for (const p of parts) {
-        const target = !fading && now >= p.hit ? 1 : 0;
-        p.lit += (target - p.lit) * (target ? 1 - Math.exp(-dt / 90) : 1 - Math.exp(-dt / 350));
-      }
-      if (source >= 0 && !fading) describe(false);
-      // Once the last one has faded, change another part.
-      if (fading && now > finish + 900) trigger(pick());
-      draw();
-    });
-
-    trigger(pick());
-    if (reduced) describe(true);
-    draw();
+    loop(figure, DURATION, STILL, drawAt);
   }
 </script>
